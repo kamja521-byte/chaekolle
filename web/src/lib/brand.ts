@@ -18,3 +18,12 @@ export const NAV_ITEMS = [
 
 // 관리자(/me 의 is_admin)에게만 메뉴 끝에 더해 보이는 항목. 숨기는 것은 편의일 뿐, 막는 일은 서버가 합니다.
 export const ADMIN_NAV_ITEM = { href: "/admin", label: "관리자", icon: "shield" } as const;
+
+// 제주 매거진 화면(/magazine)의 문구
+export const MAGAZINE = {
+  issue: "Jeju Magazine · 이번 호 표지",
+  title: "테마로 넘겨 보는 제주",
+  lead: "사진을 먼저 보고, 마음에 드는 곳을 눌러 자세히 보세요.",
+  coverCta: "이곳 자세히 보기",
+  homeLink: "제주 매거진 펼쳐 보기",
+};
