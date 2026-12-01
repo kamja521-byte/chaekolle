@@ -477,6 +477,19 @@ Supabase 무료 프로젝트(서울)와 Vercel 프로젝트 둘(서버 · 웹)�
 | 웹 | 불러오는 중 · 오류 · 결과 없음 상태 | — | ⏳ 서버를 끈 상태의 오류 화면은 눈으로 확인하지 않음(다른 화면과 같은 `ErrorBox` 사용) |
 | 웹 | `npm run build` | ✅ 빌드 성공 | — |
 
+### 내 Vercel 배포 확인 (2026-12-01)
+
+내 저장소에 GitHub 로 연결된 Vercel 프로젝트는 `jeju-hanbakwi`(Root `api`)와 `jeju-hanbakwi-6rh4`(Root `web`) 두 개입니다. README 의 `jeju-hanbakwi-web` · `jeju-hanbakwi-api` 주소는 원본 배포입니다.
+
+| 확인 | 결과 |
+|---|---|
+| 원본 서버 `jeju-hanbakwi-api.vercel.app` + Supabase | ✅ `check_live --skip-ai` 17개 통과 (DB 447건, 날씨, 401) |
+| 내 웹 `jeju-hanbakwi-6rh4.vercel.app` 의 `/`, `/magazine` | ✅ 200, 화면은 뜸 |
+| 내 웹 → 서버 연결 | ⏳ 화면이 `http://localhost:8000` 을 부름 — Vercel 웹 프로젝트에 `NEXT_PUBLIC_API_URL` 이 없음 |
+| 내 서버 프로젝트 `jeju-hanbakwi` | ⏳ 브랜치 주소는 Vercel 로그인(배포 보호)으로 막힘, 정식 주소 미확인. `SUPABASE_URL` · `SUPABASE_SERVICE_ROLE_KEY` 설정 여부 미확인 |
+| 내 웹 → 내 서버 주소 | `web/.env.production` 에 `NEXT_PUBLIC_API_URL=https://jeju-hanbakwi-self.vercel.app` (비밀 아님). 로컬 빌드 결과물에 이 주소가 들어간 것 확인 ✅ · 배포 반영은 병합 뒤 확인 ⏳ |
+| 내 서버 `jeju-hanbakwi-self.vercel.app` | `/health` · `/meta` · 401 ✅ / `/status` · `/spots` 500 ⏳ — Vercel 서버 프로젝트의 Supabase 변수 확인 필요 |
+
 ## 기업 주제 자료를 DB 에 연결 (2026-12-01)
 
 지금까지 파일(`api/data/topic_global.json` · `topic_local.json`)에서 바로 읽던 기업 주제 자료를 DB 의 `topic_data` 표에서 읽게 했습니다. 로컬 Docker DB 와 서버를 잇는 순서는 [topics.md](topics.md#자료가-db-로-가는-길).
