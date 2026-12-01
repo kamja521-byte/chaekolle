@@ -489,3 +489,17 @@ Supabase 무료 프로젝트(서울)와 Vercel 프로젝트 둘(서버 · 웹)�
 | 내 서버 프로젝트 `jeju-hanbakwi` | ⏳ 브랜치 주소는 Vercel 로그인(배포 보호)으로 막힘, 정식 주소 미확인. `SUPABASE_URL` · `SUPABASE_SERVICE_ROLE_KEY` 설정 여부 미확인 |
 | 내 웹 → 내 서버 주소 | `web/.env.production` 에 `NEXT_PUBLIC_API_URL=https://jeju-hanbakwi-self.vercel.app` (비밀 아님). 로컬 빌드 결과물에 이 주소가 들어간 것 확인 ✅ · 배포 반영은 병합 뒤 확인 ⏳ |
 | 내 서버 `jeju-hanbakwi-self.vercel.app` | `/health` · `/meta` · 401 ✅ / `/status` · `/spots` 500 ⏳ — Vercel 서버 프로젝트의 Supabase 변수 확인 필요 |
+
+### 내 배포 최종 확인 (2026-12-01) — 웹 · 서버 · DB 모두 연결
+
+| 구간 | 결과 |
+|---|---|
+| 내 Supabase(`wogqqrnwuhfbghcegluz`) | ✅ 표 5개(001~004), 샘플 관광지 68건 |
+| 내 서버 `jeju-hanbakwi-self.vercel.app` | ✅ `/status` database ok · spots 68, `check_live --skip-ai` DB · 필터 · 검색 · 상세 · 사진 · 날씨 · 401 통과 |
+| 내 웹 `jeju-hanbakwi-6rh4.vercel.app` | ✅ `/magazine` 표지(성산일출봉)와 카드 61장, 홈 추천 8곳. 1280 · 375 폭 |
+
+막혔던 곳과 고친 방법(다음 사람을 위해):
+- `SUPABASE_URL` 끝에 `/rest/v1` 이 붙어 주소가 `/rest/v1/rest/v1/spots` 로 겹침 → `https://<프로젝트 ID>.supabase.co` 만 넣음
+- `SUPABASE_SERVICE_ROLE_KEY` 에 공개 키(`sb_publishable_`)를 넣어 401 → 비밀 키(`sb_secret_`)로 바꿈
+- 변수를 바꾼 뒤에는 Production 을 다시 배포해야 반영됨
+- ⏳ 구글 로그인 · 찜 · 일정 저장, AI 일정(`GEMINI_API_KEY` 없음 → 규칙 방식)은 확인하지 않음
