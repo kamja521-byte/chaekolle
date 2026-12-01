@@ -4,14 +4,14 @@
 import Link from "next/link";
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles } from "lucide-react";
+import { BookOpen, Sparkles } from "lucide-react";
 import { SearchBar } from "@/components/SearchBar";
 import { SpotCard } from "@/components/SpotCard";
 import { ThemeChips } from "@/components/ThemeChips";
 import { WeatherBanner } from "@/components/WeatherBanner";
 import { ErrorBox, Loading } from "@/components/States";
 import { btnPrimary } from "@/components/ui";
-import { BRAND } from "@/lib/brand";
+import { BRAND, MAGAZINE } from "@/lib/brand";
 import { buildQuery } from "@/lib/format";
 import { getMeta, getSpots, getWeather } from "@/lib/api";
 import { useAsync } from "@/hooks/useAsync";
@@ -44,6 +44,11 @@ export default function HomePage() {
         {meta.loading && <Loading />}
         {meta.error && <ErrorBox message={meta.error} onRetry={meta.reload} />}
       </section>
+
+      <Link href="/magazine" className="flex items-center gap-2 rounded-card border border-line bg-surface px-4 py-3 font-semibold transition-colors hover:border-primary">
+        <BookOpen size={20} className="text-secondary" aria-hidden="true" />
+        {MAGAZINE.homeLink}
+      </Link>
 
       <section aria-label="지금 가기 좋은 곳" className="space-y-3">
         <h2 className="text-lg font-bold">지금 가기 좋은 곳</h2>
