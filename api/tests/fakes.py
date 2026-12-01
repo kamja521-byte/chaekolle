@@ -23,6 +23,7 @@ class FakeRepo:
         self._trip_id = 0
         self.profiles: list[dict] = []       # {"no", "id", "email", "suspended", "created_at"}
         self.ai_usage: list[dict] = []       # ai_usage 표의 줄
+        self.topic_data: dict[str, dict] = {}  # topic_data 표: 주제 이름 → 자료 한 벌 (처음엔 비어 있음)
 
     # ---------- 관광지 ----------
     def list_spots(self, q=None, theme=None, area=None, category=None, indoor=None,
@@ -132,6 +133,16 @@ class FakeRepo:
 
     def profile_emails(self, user_ids):
         return {p["id"]: p["email"] for p in self.profiles if p["id"] in user_ids}
+
+    # ---------- 기업 주제 자료 ----------
+    def get_topic_data(self, topic_id):
+        return self.topic_data.get(topic_id)
+
+    def list_topic_ids(self):
+        return sorted(self.topic_data)
+
+    def upsert_topic_data(self, topic_id, data):
+        self.topic_data[topic_id] = data
 
     # ---------- 사용자 ----------
     def add_profile(self, user_id, email):

@@ -96,7 +96,7 @@ def test_global_data_has_every_language_everywhere():
 
 
 def test_global_guide_pairs_picks_with_db_spots():
-    guide = global_guide("ja", [{"id": 7, "title": "우도"}])
+    guide = global_guide("ja", load_data("topic_global.json"), [{"id": 7, "title": "우도"}])
     assert guide["lang"] == "ja" and guide["hero"]["title"]
     udo = next(pick for pick in guide["picks"] if pick["name"] == "牛島")
     assert udo["spot"] == {"id": 7, "title": "우도"}
@@ -105,7 +105,7 @@ def test_global_guide_pairs_picks_with_db_spots():
 
 
 def test_global_guide_falls_back_to_english():
-    assert global_guide("xx", [])["lang"] == "en"
+    assert global_guide("xx", load_data("topic_global.json"), [])["lang"] == "en"
 
 
 def test_global_address(client):
@@ -139,7 +139,7 @@ def test_local_data_is_consistent():
 
 
 def test_local_guide_puts_in_season_products_first():
-    guide = local_guide(5)
+    guide = local_guide(5, load_data("topic_local.json"))
     in_season = [product["name"] for product in guide["products"] if product["in_season"]]
     assert {"고사리", "녹차 (햇차)", "자리돔", "흑돼지"} <= set(in_season)
     assert "방어" not in in_season
@@ -156,3 +156,36 @@ def test_local_address(client, monkeypatch):
     assert len(body["drinks"]) == 6 and len(body["breweries"]) == 6
     assert client.get("/topics/local", params={"month": 7}).json()["month"] == 7
     assert client.get("/topics/local", params={"month": 13}).status_code == 422
+
+
+# ---------- 자료를 DB(topic_data 표)에서 읽기 ----------
+def test_topic_addresses_read_from_db_when_loaded(client, repo):
+    """DB 에 넣은 자료가 파일보다 먼저입니다. (내 주제 자료로 바꿔 넣으면 화면에 그대로 나와야 함)"""
+    local = load_data("topic_local.json")
+    repo.upsert_topic_data("local", {**local, "notice": "DB 에서 온 안내 · 19세 미만은 술을 살 수 없어요."})
+    glob = load_data("topic_global.json")
+    en = {**glob["text"]["en"], "hero": {"title": "From the DB", "body": "..."}}
+    repo.upsert_topic_data("global", {**glob, "text": {**glob["text"], "en": en}})
+
+    assert client.get("/topics/local").json()["notice"].startswith("DB 에서 온 안내")
+    assert client.get("/topics/global").json()["hero"]["title"] == "From the DB"
+
+
+def test_topic_data_falls_back_to_file_when_db_is_empty_or_broken(repo):
+    assert topics.topic_data(repo, "local") == load_data("topic_local.json")      # 아직 넣지 않음
+
+    class BrokenRepo:
+        def get_topic_data(self, topic_id):
+            raise RuntimeError("relation topic_data does not exist")
+
+    assert topics.topic_data(BrokenRepo(), "global") == load_data("topic_global.json")
+
+
+def test_sync_topics_puts_every_topic_file_into_db(repo):
+    from tools.sync_topics import sync
+
+    assert sync(repo) == ["global", "local"]
+    assert repo.list_topic_ids() == ["global", "local"]
+    assert repo.get_topic_data("local") == load_data("topic_local.json")
+    assert sync(repo) == ["global", "local"]                       # 다시 넣어도 두 줄 그대로(덮어씀)
+    assert len(repo.topic_data) == 2
