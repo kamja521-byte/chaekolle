@@ -10,7 +10,7 @@ def test_status_reports_what_is_connected(client, monkeypatch):
     assert body["spots"] == 68
     assert body["ai"] == "ai"
     assert body["login"] == "off"  # 테스트에서는 Supabase 주소가 비어 있음
-    assert body["photos"] == 55
+    assert body["photos"] == 56  # 흑돼지거리 사진(CC0)을 더해 55 → 56
 
 
 def test_status_without_ai_key_says_rule(client):
