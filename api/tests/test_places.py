@@ -93,10 +93,53 @@ def test_to_place_row_uses_the_photo_given_with_the_place():
 
 
 def test_every_sample_place_has_its_own_photo():
-    """sample_places.json 의 120곳은 사진 주소가 모두 달라야 하고, 출처가 있어야 합니다."""
+    """공개 지도에서 온 곳은 사진 주소가 모두 달라야 하고, 출처가 있어야 합니다.
+
+    공공데이터(심평원)에서 온 병원 · 약국은 곳마다 공개 사진이 없어 분류의 대표 사진(저작권 없는 사진)을 함께 씁니다.
+    """
     import json
     from pathlib import Path
     places = json.loads((Path(__file__).parent.parent / "data" / "sample_places.json").read_text(encoding="utf-8"))
     rows = [to_place_row(place) for place in places]
-    assert len({row["image_url"] for row in rows}) == len(rows) == 120
+    assert len(rows) == 120
+    osm = [row for row in rows if row["source"] == "osm"]
+    assert len({row["image_url"] for row in osm}) == len(osm) == 82
+    hira = [row for row in rows if row["source"] == "hira"]
+    assert {row["category"] for row in hira} == {"병원", "약국"} and len(hira) == 38
+    assert all(row["image_url"] == "/photos/" + PLACE_PHOTOS[row["category"]]["file"] for row in hira)
     assert all(row["image_credit"] and row["image_source_url"].startswith("https://commons.wikimedia.org/wiki/File:") for row in rows)
+
+
+def test_public_hospital_row_becomes_a_place():
+    """심평원 자료 한 줄 → 편의 시설 한 곳. 여행자가 갈 일이 드문 종류(요양병원 등)는 고르지 않습니다."""
+    from tools.public_places import merge, short_name, to_place
+
+    row = {"요양기관명": "의료법인 중앙의료재단 중앙병원", "종별코드명": "종합병원", "주소": "제주특별자치도 제주시 월랑로 91",
+           "전화번호": "064-786-7000", "좌표(X)": "126.4925", "좌표(Y)": "33.4943"}
+    place = to_place(row, "병원")
+    assert place["title"] == "중앙병원" and place["source"] == "hira" and place["id"].startswith("hira-")
+    assert (place["lat"], place["lng"]) == (33.4943, 126.4925)  # X = 경도, Y = 위도
+    assert place["id"] == to_place(dict(row), "병원")["id"]  # 다시 돌려도 같은 번호
+    assert to_place({**row, "종별코드명": "요양병원"}, "병원") is None
+    assert to_place({**row, "좌표(X)": ""}, "병원") is None
+    assert short_name("제주특별자치도 서귀포의료원") == "서귀포의료원"
+    assert to_place_row(place)["source"] == "hira"
+
+    old = [{"category": "병원", "title": "옛 병원"}, {"category": "숙소", "title": "호텔"}]
+    assert merge(old, [place]) == [{"category": "숙소", "title": "호텔"}, place]
+
+
+def test_hide_spots_hides_only_that_source_and_category():
+    """공공데이터로 바꾼 뒤 DB 에 남은 공개 지도의 병원 · 약국만 숨깁니다. 지우지 않으니 찜은 그대로 남습니다."""
+    from tests.fakes import FakeRepo
+
+    repo = FakeRepo()
+    repo.spots = []
+    repo.upsert_spots([
+        {"source": "osm", "source_id": "a", "category": "약국", "title": "옛 약국"},
+        {"source": "osm", "source_id": "b", "category": "숙소", "title": "호텔"},
+        {"source": "hira", "source_id": "c", "category": "약국", "title": "새 약국"},
+    ])
+    assert repo.hide_spots("osm", ["병원", "약국"]) == 1
+    assert [s["title"] for s in repo.spots if s["hidden"]] == ["옛 약국"]
+    assert repo.hide_spots("osm", ["병원", "약국"]) == 0  # 다시 돌려도 그대로

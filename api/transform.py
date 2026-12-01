@@ -120,7 +120,7 @@ def to_place_row(raw: dict) -> dict | None:
     photo = raw.get("photo") or _SIDE_PHOTOS[category]
     phone = _text(raw, "phone")
     return {
-        "source": "osm",  # OpenStreetMap
+        "source": raw.get("source") or "osm",  # 따로 적혀 있지 않으면 공개 지도(OpenStreetMap). 병원 · 약국은 "hira"(심평원)
         "source_id": _text(raw, "id"),
         "title": title,
         "category": category,

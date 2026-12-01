@@ -79,6 +79,12 @@ class FakeRepo:
         spot.update(changes)
         return spot
 
+    def hide_spots(self, source, categories):
+        hit = [s for s in self.spots if s["source"] == source and s["category"] in categories and not s["hidden"]]
+        for spot in hit:
+            spot["hidden"] = True
+        return len(hit)
+
     # ---------- 찜 ----------
     def list_favorites(self, user_id, before_id=None, size=20):
         rows = [f for f in reversed(self.favorites) if f["user_id"] == user_id]

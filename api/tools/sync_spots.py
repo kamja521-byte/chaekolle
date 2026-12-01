@@ -3,6 +3,7 @@
 api 폴더에서 실행합니다.
 
   python -m tools.sync_spots --sample            샘플 68건 넣기 (키 없이 가능)
+  python -m tools.sync_spots --public            공공데이터 제주 관광지 넣기 (키 없이 가능, 샘플과 겹치는 곳은 뺌)
   python -m tools.sync_spots                     TourAPI 에서 제주 데이터 받아 넣기 (TOUR_API_KEY 필요)
   python -m tools.sync_spots --types 12,14       받을 콘텐츠 유형 고르기
   python -m tools.sync_spots --overview 40       소개 글도 받기 (한 건당 호출 1번 → 하루 한도 주의)
@@ -24,6 +25,7 @@ from transform import CATEGORY_BY_TYPE, to_place_row, to_spot_row
 SAMPLE_FILE = Path(__file__).parent.parent / "data" / "sample_spots.json"
 PLACES_FILE = Path(__file__).parent.parent / "data" / "sample_places.json"
 RESTAURANTS_FILE = Path(__file__).parent.parent / "data" / "sample_restaurants.json"
+PUBLIC_PLACE_CATEGORIES = ["병원", "약국"]  # 공개 지도 대신 공공데이터(심평원)로 바꾼 분류 — tools/public_places.py
 JEJU_AREA_CODE = "39"  # TourAPI 의 지역 번호: 39 = 제주도
 
 
@@ -106,6 +108,7 @@ def to_rows(raw_items: list[dict], source: str) -> tuple[list[dict], int]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="관광 데이터 가져오기")
     parser.add_argument("--sample", action="store_true", help="샘플 데이터를 넣습니다")
+    parser.add_argument("--public", action="store_true", help="공공데이터 제주 관광지(data/public/jeju_spots.csv)를 넣습니다")
     parser.add_argument("--places", action="store_true", help="편의 시설 샘플(숙소 · 병원 · 약국 · 편의점 · 교통)을 넣습니다")
     parser.add_argument("--restaurants", action="store_true", help="추천 식당 샘플(한식 · 해산물 · 고기구이 · 국수 · 카페)을 넣습니다")
     parser.add_argument("--types", default="12,14,15,28,38,39", help="받을 콘텐츠 유형(쉼표로 구분)")
@@ -124,11 +127,22 @@ def main() -> int:
             return 0
         from repo import get_repo
 
-        print(f"DB 에 {get_repo().upsert_spots(rows)}건을 넣었습니다(이미 있던 것은 새 값으로 고침).")
+        repo = get_repo()
+        print(f"DB 에 {repo.upsert_spots(rows)}건을 넣었습니다(이미 있던 것은 새 값으로 고침).")
+        if args.places:
+            hidden = repo.hide_spots("osm", PUBLIC_PLACE_CATEGORIES)
+            if hidden:
+                print(f"공개 지도에서 왔던 병원 · 약국 {hidden}곳을 숨겼습니다(공공데이터로 바뀜).")
         return 0
 
     if args.sample:
         source, raw_items = "sample", load_sample()
+    elif args.public:
+        from tools.public_spots import SOURCE, load_public_spots, name_key
+
+        # 샘플에 이미 있는 곳(성산일출봉 등)은 빼야 목록에 같은 곳이 두 번 나오지 않습니다.
+        sample_names = {name_key(item["title"]) for item in load_sample()}
+        source, raw_items = SOURCE, load_public_spots(skip_names=sample_names)
     else:
         if not settings.tour_api_key:
             print("TOUR_API_KEY 가 없습니다. api/.env 에 넣거나 --sample 로 샘플을 넣어 보세요.")
