@@ -487,3 +487,5 @@ Supabase 무료 프로젝트(서울)와 Vercel 프로젝트 둘(서버 · 웹)�
 | 내 웹 `jeju-hanbakwi-6rh4.vercel.app` 의 `/`, `/magazine` | ✅ 200, 화면은 뜸 |
 | 내 웹 → 서버 연결 | ⏳ 화면이 `http://localhost:8000` 을 부름 — Vercel 웹 프로젝트에 `NEXT_PUBLIC_API_URL` 이 없음 |
 | 내 서버 프로젝트 `jeju-hanbakwi` | ⏳ 브랜치 주소는 Vercel 로그인(배포 보호)으로 막힘, 정식 주소 미확인. `SUPABASE_URL` · `SUPABASE_SERVICE_ROLE_KEY` 설정 여부 미확인 |
+| 내 웹 → 내 서버 주소 | `web/.env.production` 에 `NEXT_PUBLIC_API_URL=https://jeju-hanbakwi-self.vercel.app` (비밀 아님). 로컬 빌드 결과물에 이 주소가 들어간 것 확인 ✅ · 배포 반영은 병합 뒤 확인 ⏳ |
+| 내 서버 `jeju-hanbakwi-self.vercel.app` | `/health` · `/meta` · 401 ✅ / `/status` · `/spots` 500 ⏳ — Vercel 서버 프로젝트의 Supabase 변수 확인 필요 |
