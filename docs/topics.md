@@ -36,7 +36,7 @@
 ## 2. Discover Jeju (함께공 · 외국인)
 
 - **하는 일**: 영어 · 일본어 · 중국어로 제주를 소개합니다 — 가야 할 이유 네 가지, 취향 질문 세 개(가장 많이 고른 테마의 곳을 보여 줌), 먼저 가 볼 곳 열 곳, 출발 전에 알아 둘 것 여섯 가지.
-- **글이 있는 곳**: `api/data/topic_global.json`. 화면에는 글자를 적지 않고 서버가 고른 말로 보내 준 것을 그대로 씁니다. 말을 하나 더하려면 이 파일의 `langs` 와 `text`, 그리고 곳 · 질문마다 그 말의 글을 더하면 됩니다(빠뜨리면 `api/tests/test_topics.py` 가 알려 줍니다).
+- **글이 있는 곳**: DB 의 `topic_data` 표(`id = global`). 원본은 `api/data/topic_global.json` 이고 `python -m tools.sync_topics` 로 넣습니다. 화면에는 글자를 적지 않고 서버가 고른 말로 보내 준 것을 그대로 씁니다. 말을 하나 더하려면 이 파일의 `langs` 와 `text`, 그리고 곳 · 질문마다 그 말의 글을 더하면 됩니다(빠뜨리면 `api/tests/test_topics.py` 가 알려 줍니다).
 - **사진**: 열 곳의 사진과 상세 화면 번호는 DB 에서 **같은 우리말 이름**으로 찾아 붙입니다. 못 찾으면 글만 나옵니다.
 - **넓혀 볼 곳**: 여행지 상세 화면까지 번역하기(지금은 한국어) / AI 플래너에 "영어로 답하기" 더하기 / 나라별로 다른 추천(직항 노선 · 연휴) / 환율 · 교통 카드 안내.
 - **한계**: 번역은 수업용으로 쓴 것이라 원어민 검수를 거치지 않았습니다. 입국 규정처럼 바뀌는 정보는 "공식 사이트에서 확인"으로만 적었습니다.
@@ -44,7 +44,7 @@
 ## 3. 제주 술 · 특산품 도감 (탐라아라길 · 로컬상품)
 
 - **하는 일**: 고른 달의 제철 특산품을 앞에 보여 주고(알기), 전통주 여섯 가지의 이야기 · 맛 · 어울리는 음식을 소개하고(찾기), 양조장 여섯 곳을 지도와 목록으로 보여 줍니다(경험하기).
-- **자료가 있는 곳**: `api/data/topic_local.json` — `drinks`(술) · `products`(특산품과 제철 달) · `breweries`(양조장) · `notice`(화면 맨 위 안내).
+- **자료가 있는 곳**: DB 의 `topic_data` 표(`id = local`). 원본은 `api/data/topic_local.json` — `drinks`(술) · `products`(특산품과 제철 달) · `breweries`(양조장) · `notice`(화면 맨 위 안내).
 - **넓혀 볼 곳**: 양조장을 DB 의 여행지로 넣어 찜 · AI 일정에 섞기 / 체험 예약 링크 / 특산품을 파는 시장 · 가게 잇기 / 술과 음식 짝 맞추기 추천.
 - **한계 — 꼭 읽어 주세요**: 이 파일은 **수업용 샘플 자료**입니다. 제철은 대략의 시기이고, 양조장 위치는 **마을 수준의 대략 값**이며, 방문 · 체험 · 판매 여부는 확인하지 않았습니다. 실제 서비스로 내놓으려면 업체에 확인한 자료로 바꿔야 합니다. 화면은 이 안내(`notice`)와 음주 나이 안내를 늘 맨 위에 보여 줍니다.
 
@@ -54,15 +54,28 @@
 |---|---|
 | 서버 — 주소 | `api/routers/topics.py` |
 | 서버 — 계산 | `api/services/topics.py` (DB 를 부르지 않는 순수한 계산) |
-| 서버 — 자료 | `api/data/topic_global.json` · `api/data/topic_local.json` |
+| 서버 — 자료 (원본) | `api/data/topic_global.json` · `api/data/topic_local.json` |
+| 서버 — 자료 (DB) | `supabase/migrations/005_topic_data.sql`(표) · `api/tools/sync_topics.py`(넣기) · `api/repo.py` 의 `get_topic_data` |
 | 서버 — 테스트 | `api/tests/test_topics.py` |
 | 웹 — 화면 | `web/src/app/topics/`(목록) · `coast/` · `global/` · `local/` |
 | 웹 — 계산 · 테스트 | `web/src/lib/topics.ts` · `topics.test.ts` |
 | 앱 — 화면 | `app/lib/screens/topics/` |
 | 앱 — 계산 | `app/lib/topics.dart` |
 
+## 자료가 DB 로 가는 길
+
+```
+api/data/topic_*.json ──(python -m tools.sync_topics)──→ DB 의 topic_data 표 (주제 하나에 한 줄, json)
+                                                              │
+화면(web · app) ──→ GET /topics/global · /topics/local ──→ repo.get_topic_data ─┘
+```
+
+- 주제마다 자료 모양이 다르고 팀마다 내 주제로 바꿔 쓰므로, 표의 칸을 쪼개지 않고 **주제 하나 = json 한 덩어리**로 둡니다. 모양 검사는 `api/tests/test_topics.py` 가 맡습니다.
+- DB 에 그 주제의 줄이 없거나 표가 없으면(005 를 실행하기 전) 서버는 같은 파일로 대신 답합니다. 어느 쪽에서 읽는지는 `/status` 의 `topics` 로 봅니다 — `["global", "local"]` 이면 DB, `[]` 이면 아직 안 넣음, `null` 이면 표가 없음.
+- 로컬 Docker DB 에서는 `docker compose -f dev/docker-compose.yml up -d` 로 처음 켤 때 표가 저절로 만들어집니다. 그다음 `api` 폴더에서 `python -m tools.sync_topics` 한 번이면 됩니다.
+
 ## 내 주제로 바꾸기
 
 1. `api/services/topics.py` 의 `TOPICS` 에서 질문 · 제목 · 요약을 내 것으로 고칩니다.
-2. 자료 파일(`api/data/topic_*.json`)을 내 자료로 바꿉니다. 테스트가 빠진 값을 알려 줍니다.
+2. 자료 파일(`api/data/topic_*.json`)을 내 자료로 바꾸고 `python -m tools.sync_topics` 로 DB 에 다시 넣습니다. 테스트가 빠진 값을 알려 줍니다. 새 주제를 더하면 `services/topics.py` 의 `TOPIC_FILES` 에 한 줄 더합니다.
 3. 응답 모양을 바꾸면 [api.md](api.md) → `api/schemas.py` → 웹 `lib/types.ts` → 앱 `models/topic.dart` 순서로 맞춥니다.
