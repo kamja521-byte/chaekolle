@@ -12,11 +12,13 @@
   list_favorites(user_id, before_id, size) → [(찜 번호, 관광지)] / has_favorite / add_favorite / remove_favorite
   list_trips(user_id, before_id, size) / add_trip(user_id, title, itinerary) / delete_trip(user_id, trip_id) → 지웠으면 True
   is_suspended(user_id) / list_users(q, before_no, size) / set_suspended(user_id, suspended)
+  get_topic_data(topic_id) → 자료 한 벌 또는 None / list_topic_ids() / upsert_topic_data(topic_id, data)
 
 목록은 모두 커서 방식입니다: "마지막으로 받은 줄의 번호"를 주면 그다음 묶음을 돌려줍니다.
 """
 
 import re
+from datetime import datetime, timezone
 from functools import lru_cache
 
 from supabase import Client, create_client
@@ -217,6 +219,21 @@ class SupabaseRepo:
             return {}
         rows = self.db.table("profiles").select("id,email").in_("id", user_ids).execute().data
         return {row["id"]: row["email"] for row in rows}
+
+    # ---------- 기업 주제 자료 ----------
+    def get_topic_data(self, topic_id: str) -> dict | None:
+        """그 주제의 자료 한 벌(json). 아직 넣지 않았으면 None."""
+        result = self.db.table("topic_data").select("data").eq("id", topic_id).limit(1).execute()
+        return result.data[0]["data"] if result.data else None
+
+    def list_topic_ids(self) -> list[str]:
+        """자료가 들어 있는 주제 이름들. (/status 에서 씁니다)"""
+        return [row["id"] for row in self.db.table("topic_data").select("id").order("id").execute().data]
+
+    def upsert_topic_data(self, topic_id: str, data: dict) -> None:
+        """같은 주제가 있으면 통째로 바꾸고, 없으면 새로 넣습니다."""
+        row = {"id": topic_id, "data": data, "updated_at": datetime.now(timezone.utc).isoformat()}
+        self.db.table("topic_data").upsert(row, on_conflict="id").execute()
 
 
 def get_repo() -> SupabaseRepo:

@@ -504,6 +504,21 @@ Supabase 무료 프로젝트(서울)와 Vercel 프로젝트 둘(서버 · 웹)�
 - 변수를 바꾼 뒤에는 Production 을 다시 배포해야 반영됨
 - ⏳ 구글 로그인 · 찜 · 일정 저장, AI 일정(`GEMINI_API_KEY` 없음 → 규칙 방식)은 확인하지 않음
 
+## 기업 주제 자료를 DB 에 연결 (2026-12-01)
+
+지금까지 파일(`api/data/topic_global.json` · `topic_local.json`)에서 바로 읽던 기업 주제 자료를 DB 의 `topic_data` 표에서 읽게 했습니다. 로컬 Docker DB 와 서버를 잇는 순서는 [topics.md](topics.md#자료가-db-로-가는-길).
+
+| 무엇 | 내용 |
+|---|---|
+| DB | `supabase/migrations/005_topic_data.sql` — `topic_data(id, data jsonb, updated_at)`, 서버(service_role)만 읽고 씀. `dev/docker-compose.yml` 이 처음 켤 때 함께 실행 |
+| 넣기 도구 | `python -m tools.sync_topics` (`--dry-run` 은 넣지 않고 보기만). 다시 실행하면 덮어씀 |
+| 서버 | `repo.get_topic_data` · `list_topic_ids` · `upsert_topic_data`. `/topics/global` · `/topics/local` 은 DB 를 먼저 읽고, 줄이나 표가 없으면 파일로 대신 답함. `/status` 에 `topics` 추가 |
+| 응답 모양 | `/topics/*` 는 그대로(웹 · 앱 고칠 것 없음). `/status` 에 칸 하나 더함 — 웹 · 앱은 `/status` 를 부르지 않음 |
+| 자동 테스트 | ✅ 서버 pytest 201건(새 4건: DB 에서 읽기, 비었거나 표가 없을 때 파일로, 넣기 도구, `/status` 의 `topics`) |
+| 로컬 실행 (Docker DB) | ✅ `docker compose up` 으로 표가 생김(`\d topic_data`) / 넣기 전 `/status` 의 `topics` = `[]`, 화면 자료는 파일로 나옴 / `sync_topics` 뒤 `["global", "local"]`, DB 에 두 줄 / DB 에서 `notice` 를 직접 바꾸면 `/topics/local` 에 바로 나옴 / 표 이름을 잠시 바꿔 없애도 `/topics/local` · `/topics/global` 은 200, `/status` 의 `topics` = `null` / `tools.check_live` 30개 통과(실패 1개는 날씨 — 작업한 환경에서 Open-Meteo 에 나갈 수 없음) |
+| 로컬 화면 — 웹 | ✅ 로컬 서버 + Docker DB 로 `/topics/local` 을 열어, DB 에서 바꾼 안내 글이 화면 맨 위에 그대로 나오는 것을 확인(확인 뒤 `sync_topics` 로 되돌림). `/topics/global` 영어 소개 표시 |
+| ⏳ 확인 못 한 것 | 운영 Supabase 에 005 실행과 `sync_topics` — 운영 키가 없어 못 함(그 전에도 화면은 파일로 그대로 나옴). 앱 화면 — 응답 모양이 같아 고친 곳이 없음. 날씨 실측 — 위 이유 |
+
 ## 제주 매거진 앱 화면 (2026-12-02) — 웹 `/magazine` 을 앱으로 옮기기
 
 웹과 같은 규칙(표지 = 사진 있는 첫 곳, 테마마다 6곳, 표지는 선반에서 뺌, 사진 있는 곳 먼저)을 Dart 로 옮겼습니다. 새 서버 주소 없이 `GET /meta` · `GET /spots?size=50` 만 씁니다.

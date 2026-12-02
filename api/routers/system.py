@@ -32,10 +32,16 @@ def status(repo=Depends(get_repo)):
     except Exception as error:  # 고장 났을 때 보려고 만든 주소라, 스스로는 죽지 않아야 합니다
         log.warning("DB 확인 실패: %s", error)
         database, spots = "error", None
+    try:
+        topic_ids = repo.list_topic_ids()
+    except Exception as error:  # 005 를 아직 실행하지 않아 표가 없을 때도 여기로 옵니다
+        log.warning("기업 주제 자료 확인 실패: %s", error)
+        topic_ids = None
     return {
         "database": database,  # DB 에 닿는지
         "spots": spots,  # 관광지 수 (0 이면 데이터를 아직 안 넣은 것)
         "ai": "ai" if settings.gemini_api_key else "rule",  # 일정을 AI 로 짜는지, 규칙으로만 짜는지
         "login": "on" if settings.supabase_url and settings.supabase_service_role_key else "off",
         "photos": count_photos(),  # 서버에 들어 있는 사진 수
+        "topics": topic_ids,  # DB 에 자료가 들어 있는 기업 주제 ([] 이면 파일로 대신 답하는 중)
     }

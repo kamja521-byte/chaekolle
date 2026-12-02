@@ -4,11 +4,15 @@
   global  함께공(외국인)       — 외국인에게 보여 줄 제주 소개(영어 · 일본어 · 중국어)
   local   탐라아라길(로컬상품) — 전통주 · 제철 특산품 · 양조장
 
-DB 를 부르지 않는 순수한 계산만 둡니다. DB 에서 받은 목록은 주소(routers/topics.py) 쪽에서 넘겨줍니다.
-글과 샘플 자료는 data/topic_global.json, data/topic_local.json 에 있습니다. 내 주제로 바꿀 때는 그 두 파일부터 고치세요.
+계산은 DB 를 부르지 않는 순수한 함수로 둡니다. DB 에서 받은 목록 · 자료는 주소(routers/topics.py) 쪽에서 넘겨줍니다.
+
+글과 샘플 자료(global, local)는 DB 의 topic_data 표에서 읽습니다(topic_data 함수).
+표에 넣는 원본은 data/topic_global.json, data/topic_local.json 이고, `python -m tools.sync_topics` 로 넣습니다.
+내 주제로 바꿀 때는 그 두 파일을 고친 뒤 다시 넣으세요.
 """
 
 import json
+import logging
 import re
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
@@ -16,6 +20,10 @@ from math import atan2, cos, degrees, radians
 from pathlib import Path
 
 DATA_DIR = Path(__file__).parent.parent / "data"
+log = logging.getLogger("topics")
+
+# DB 의 topic_data 표에 들어가는 주제와 그 원본 파일. (tools/sync_topics.py 도 이 표를 씁니다)
+TOPIC_FILES = {"global": "topic_global.json", "local": "topic_local.json"}
 
 TOPICS = [
     {"id": "coast", "company": "트윈쉽스", "field": "관광",
@@ -37,6 +45,22 @@ TOPICS = [
 def load_data(name: str) -> dict:
     """data 폴더의 json 을 한 번만 읽어 둡니다."""
     return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
+
+
+def topic_data(repo, topic_id: str) -> dict:
+    """그 주제의 자료 한 벌. DB(topic_data 표)에서 읽고, 없으면 원본 파일로 대신합니다.
+
+    파일로 대신하는 까닭: 005 를 실행하기 전이나 자료를 넣기 전에도 주제 화면이 죽지 않게 하려는 것입니다.
+    어느 쪽에서 읽는지는 /status 의 topics 로 봅니다.
+    """
+    try:
+        data = repo.get_topic_data(topic_id)
+    except Exception as error:  # 표가 없거나 DB 에 닿지 않음
+        log.warning("기업 주제 자료(%s)를 DB 에서 못 읽어 파일로 대신합니다: %s", topic_id, error)
+        data = None
+    if data is None:
+        return load_data(TOPIC_FILES[topic_id])
+    return data
 
 
 # ---------- coast: 해안 한 바퀴 ----------
@@ -99,17 +123,17 @@ def coast_tour(spots: list[dict]) -> dict:
 DEFAULT_LANG = "en"
 
 
-def global_pick_titles() -> list[str]:
+def global_pick_titles(data: dict) -> list[str]:
     """소개에 쓰는 여행지의 우리말 이름. 주소 쪽이 이 이름으로 DB 에서 사진 · 번호를 찾아 옵니다."""
-    return [pick["title"] for pick in load_data("topic_global.json")["picks"]]
+    return [pick["title"] for pick in data["picks"]]
 
 
-def global_guide(lang: str, spots: list[dict]) -> dict:
+def global_guide(lang: str, data: dict, spots: list[dict]) -> dict:
     """고른 말(lang)로 된 소개 한 벌. 모르는 말이면 영어로 돌려줍니다.
 
+    data 는 topic_data(repo, "global") 로 받은 자료 한 벌입니다.
     spots 는 DB 에서 찾은 여행지입니다. 이름이 같은 곳을 짝지어 붙이고, 없으면 spot 은 None 입니다(글만 보여 줌).
     """
-    data = load_data("topic_global.json")
     if lang not in data["text"]:
         lang = DEFAULT_LANG
     by_title = {spot["title"]: spot for spot in spots}
@@ -144,9 +168,11 @@ def this_month() -> int:
     return datetime.now(KST).month
 
 
-def local_guide(month: int) -> dict:
-    """month 월 기준의 도감. 제철인 특산품이 앞에 옵니다(같으면 파일에 적힌 순서)."""
-    data = load_data("topic_local.json")
+def local_guide(month: int, data: dict) -> dict:
+    """month 월 기준의 도감. 제철인 특산품이 앞에 옵니다(같으면 자료에 적힌 순서).
+
+    data 는 topic_data(repo, "local") 로 받은 자료 한 벌입니다.
+    """
     products = [{**product, "in_season": month in product["months"]} for product in data["products"]]
     products.sort(key=lambda product: not product["in_season"])   # sort 는 같은 값의 순서를 지켜 줍니다
     return {"month": month, "notice": data["notice"], "drinks": data["drinks"],
