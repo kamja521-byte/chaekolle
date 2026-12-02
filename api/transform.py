@@ -71,8 +71,8 @@ PLACE_PHOTOS: dict[str, dict] = {
              "source_url": _COMMONS + "YakPharmacy.jpg"},
     "편의점": {"file": "places/store.jpg", "credit": "LandAndTree · CC0 · Wikimedia Commons",
                "source_url": _COMMONS + "GS25_Okcheon_Museong_Branch_20240730.jpg"},
-    "교통": {"file": "places/transit.jpg", "credit": "제주특별자치도청 대중교통과 · 공공누리 제1유형 · Wikimedia Commons",
-             "source_url": _COMMONS + "Island_Bus_Stop_and_Double-door_Bus_in_Jeju_City_Korea.jpg"},
+    "교통": {"file": "places/transit.jpg", "credit": "Jeong seolah · CC0 · Wikimedia Commons",
+             "source_url": _COMMONS + "Jeju_airport.jpg"},
 }
 # 추천 식당 분류별 대표 사진 (api/static/photos/places/food_*.jpg)
 FOOD_PHOTOS: dict[str, dict] = {
@@ -120,7 +120,7 @@ def to_place_row(raw: dict) -> dict | None:
     photo = raw.get("photo") or _SIDE_PHOTOS[category]
     phone = _text(raw, "phone")
     return {
-        "source": "osm",  # OpenStreetMap
+        "source": raw.get("source") or "osm",  # 따로 적혀 있지 않으면 공개 지도(OpenStreetMap). 병원 · 약국은 "hira"(심평원)
         "source_id": _text(raw, "id"),
         "title": title,
         "category": category,
