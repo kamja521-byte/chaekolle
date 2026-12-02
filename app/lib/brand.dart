@@ -9,3 +9,15 @@ class Brand {
   static const String loginNeedBody = '찜하기와 일정 저장은 로그인 후에 쓸 수 있어요.\n"내 여행" 탭에서 구글로 로그인해 주세요.';
   static const String loginNotReady = '로그인 설정이 아직 없어요';
 }
+
+/// 제주 매거진 화면의 문구 (웹 brand.ts 의 MAGAZINE 과 같은 글).
+class MagazineText {
+  static const String issue = 'Jeju Magazine · 이번 호 표지';
+  static const String title = '테마로 넘겨 보는 제주';
+  static const String lead = '사진을 먼저 보고, 마음에 드는 곳을 눌러 자세히 보세요.';
+  static const String coverCta = '이곳 자세히 보기';
+  static const String homeLink = '제주 매거진 펼쳐 보기';
+  static const String seeAll = '모두 보기';
+  static const String empty = '아직 소개할 곳이 없어요';
+  static const String emptyShelves = '테마로 묶을 곳이 아직 없어요';
+}

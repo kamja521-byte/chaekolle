@@ -503,3 +503,13 @@ Supabase 무료 프로젝트(서울)와 Vercel 프로젝트 둘(서버 · 웹)�
 - `SUPABASE_SERVICE_ROLE_KEY` 에 공개 키(`sb_publishable_`)를 넣어 401 → 비밀 키(`sb_secret_`)로 바꿈
 - 변수를 바꾼 뒤에는 Production 을 다시 배포해야 반영됨
 - ⏳ 구글 로그인 · 찜 · 일정 저장, AI 일정(`GEMINI_API_KEY` 없음 → 규칙 방식)은 확인하지 않음
+
+## 제주 매거진 앱 화면 (2026-12-02) — 웹 `/magazine` 을 앱으로 옮기기
+
+웹과 같은 규칙(표지 = 사진 있는 첫 곳, 테마마다 6곳, 표지는 선반에서 뺌, 사진 있는 곳 먼저)을 Dart 로 옮겼습니다. 새 서버 주소 없이 `GET /meta` · `GET /spots?size=50` 만 씁니다.
+
+| 묶음 | 한 일 | 검사 | 실제로 켜서 본 것 |
+|---|---|---|---|
+| 앱 | 계산 `lib/magazine.dart`, 상태 `controllers/magazine_controller.dart`, 화면 `screens/magazine_screen.dart`, 문구 `brand.dart` 의 `MagazineText`, 홈의 "제주 매거진 펼쳐 보기" 줄 | `flutter analyze` 0 · `flutter test` 169건 통과(새 13건: 계산 5 · 컨트롤러 4 · 화면 흐름 4) — Flutter 3.35.7 | ✅ 웹 빌드(크롬, 폭 400)를 내 서버 `jeju-hanbakwi-self.vercel.app` 에 붙여 확인: 홈의 매거진 줄 → 표지(성산일출봉) · 01 바다 … 04 폭포 선반, 사진 없는 곳은 대체 그림 |
+| 앱 | 불러오는 중 · 결과 없음 · 오류(다시 시도) · "모두 보기" → 탐색 탭 테마 검색 | 화면 테스트 4건 | ⏳ 실제 서버를 끈 상태의 오류 화면은 눈으로 보지 않음(테스트로만 확인) |
+| 앱 | 안드로이드 에뮬레이터 · 실제 폰 | — | ⏳ 이 작업 환경에 에뮬레이터가 없어 확인 못 함 |

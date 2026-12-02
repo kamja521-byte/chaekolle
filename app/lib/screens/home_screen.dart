@@ -7,9 +7,10 @@ import '../theme.dart';
 import '../widgets/spot_card.dart';
 import '../widgets/state_views.dart';
 import '../widgets/weather_banner.dart';
+import 'magazine_screen.dart';
 import 'spot_detail_screen.dart';
 
-/// 홈 화면: 인사 + 검색 → 날씨 배너 → 테마 칩 → "지금 가기 좋은 곳" → AI 안내 카드.
+/// 홈 화면: 인사 + 검색 → 날씨 배너 → 테마 칩 → 매거진 링크 → "지금 가기 좋은 곳" → AI 안내 카드.
 /// 불러오기는 [HomeController] 가 하고, 이 화면은 그리기만 합니다.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -69,6 +70,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       WeatherBanner(weather: _controller.weather, onIndoor: () => scope.shell.goExplore(indoor: true)),
                       const SizedBox(height: 24),
                       _themeChips(scope),
+                      const SizedBox(height: 16),
+                      _magazineLink(),
                       const SizedBox(height: 24),
                       Text(
                         '지금 가기 좋은 곳',
@@ -98,6 +101,18 @@ class _HomeScreenState extends State<HomeScreen> {
           label: Text(themes[i]),
           onPressed: () => scope.shell.goExplore(theme: themes[i]),
         ),
+      ),
+    );
+  }
+
+  /// 제주 매거진으로 들어가는 줄 (웹 홈의 링크와 같은 자리).
+  Widget _magazineLink() {
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.menu_book_outlined, color: AppColors.secondary),
+        title: const Text(MagazineText.homeLink, style: TextStyle(fontWeight: FontWeight.w700)),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => MagazineScreen.open(context),
       ),
     );
   }
