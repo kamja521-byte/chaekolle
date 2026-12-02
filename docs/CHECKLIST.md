@@ -586,4 +586,31 @@ Supabase 무료 프로젝트(서울)와 Vercel 프로젝트 둘(서버 · 웹)�
 | 자동 테스트 | ✅ 서버 pytest 209건(새 1건: 예전 모양 DB 자료 → 파일) · 웹 lint 0 · 타입 0 · vitest 146건 · 빌드 성공 · 앱 `flutter analyze` 0 · `flutter test` 177건 — Flutter 3.35.1 |
 | 로컬 실행 | ✅ 가짜 DB(FakeRepo, 샘플 관광지)로 서버를 띄워 확인: `/topics` 세 주제 모두 `brief` · 학습용 표시 / `/topics/coast` 20곳 · 낱말 5 · 공식 링크 4 / `/topics/global?lang=zh-TW` 메뉴 카드 8장(몸국 → 馬尾藻豬肉湯) · 구글 지도 링크 10개 / `/topics/local?month=4` 회사 소개(제주시 구좌읍) · 피는 꽃 유채 / DB 에 `flowers` 없는 예전 자료를 넣어 둔 상태에서 파일로 대신 답하고 경고 로그 남음 |
 | ⏳ 확인 못 한 것 | 로컬 Docker DB · 운영 DB 로 실행(이 작업 환경에서 Docker 가 꺼져 있고 api/.env 가 없음). 앱 화면을 눈으로 본 것(테스트로만 확인), 에뮬레이터 · 실제 폰 |
-| 할 일 | 운영 Supabase 에 새 자료 넣기: api 폴더에서 `python -m tools.sync_topics` (coast 가 새로 들어가고 global · local 이 새 모양으로 바뀜). 넣기 전에도 화면은 파일로 나옴 |
+| 할 일 | ~~운영 Supabase 에 새 자료 넣기~~ → 아래 "운영 반영과 앱 에뮬레이터 확인"에서 끝냄 ✅ |
+
+## 운영 반영과 앱 에뮬레이터 확인 (2026-12-02)
+
+웹 · 서버 · 앱이 같은 운영 서버(`jeju-hanbakwi-self.vercel.app`)와 같은 DB 를 씁니다. 서버만 최신으로 배포하면 웹과 앱이 함께 새 기능을 씁니다.
+
+| 구간 | 결과 |
+|---|---|
+| 운영 배포 | ✅ PR #7(my-jeju → main) 병합 → Vercel 운영 배포. 서버 `/topics` 세 주제 모두 `brief`, `/topics/coast` · `/topics/global` · `/topics/local` 200 |
+| 운영 Supabase | ✅ `topic_data` 에 coast · global · local 세 줄 넣음(`sync_topics` 와 같은 upsert, 운영 키가 이 PC 에 없어 Supabase 연결로 직접 실행). 원본 파일과 md5 가 같은지 확인. `/status` 의 `topics` = `["coast", "global", "local"]` |
+| 운영 응답 | ✅ 해안 20곳 · 낱말 5 / 번체 중국어 메뉴 카드 8장 · 구글 지도 링크 10개 / 4월에 피는 꽃 유채 · 탐라아라길 소개(제주시 구좌읍) |
+| 운영 웹 | ✅ `jeju-hanbakwi-6rh4.vercel.app` 의 `/`, `/magazine`, `/topics/local` 200 |
+| 앱 — 안드로이드 에뮬레이터 | ✅ Medium Phone API 37 에서 릴리스 빌드를 운영 서버에 붙여 눈으로 확인: 홈(날씨 · 테마 칩 · 매거진 줄 · 관광지 사진) / 제주 매거진(표지 성산일출봉 · 01 바다 선반) / 기업 주제 목록(새 질문 세 개) / 술 · 특산품 도감(학습용 표시 · 기업이 낸 조건 · 탐라아라길 양조장 소개 · 꽃술 3종) |
+| ⏳ 확인 못 한 것 | 앱의 해안 · 외국인 화면(서버 응답만 확인), 실제 폰, 구글 로그인 · 찜 · 일정 저장 |
+
+에뮬레이터에서 막혔던 곳과 고친 방법(다음 사람을 위해):
+- 빌드가 `What went wrong: 25.0.4` 로 실패 → Android Studio 에 든 Java 25 를 Gradle 8.12 가 지원하지 않음. JDK 21 을 설치하고 `flutter config --jdk-dir="<JDK 21 폴더>"` (저장소는 고치지 않음)
+- 에뮬레이터 창이 까맘 → 화면이 잠든 것. 전원 단추를 누르면 켜짐
+- 앱이 로딩 화면에서 멈춤 → 에뮬레이터가 소프트웨어 그래픽(SwiftShader)으로 돌고 있었음. `emulator -avd <이름> -gpu host` 로 PC 그래픽 카드를 쓰게 켜고, 확인은 `flutter run --release` 로
+- 에뮬레이터를 두 대 켜 두면 앱이 다른 창에 설치될 수 있음 → `flutter devices` 로 번호를 보고 `-d emulator-5554` 처럼 고름
+
+실행 명령(앱 폴더에서):
+
+```
+emulator -avd Medium_Phone_API_37.0 -gpu host        # Android SDK 의 emulator 폴더에 있음
+flutter devices
+flutter run -d emulator-5554 --release --dart-define-from-file=env.json   # env.json 의 API_URL = 운영 서버 주소
+```
