@@ -22,13 +22,13 @@ def list_topics():
 def coast(request: Request, repo=Depends(get_repo)):
     """트윈쉽스(관광) — 바다 테마의 실외 여행지를 섬을 한 바퀴 도는 순서로."""
     spots, _ = repo.list_spots(theme="바다", indoor=False, size=300)
-    tour = topics.coast_tour(spots)
+    tour = topics.coast_tour(spots, topics.topic_data(repo, "coast"))
     return {**tour, "items": with_photo_addresses(tour["items"], request)}
 
 
 @router.get("/global", response_model=GlobalGuide)
 def global_guide(request: Request, lang: str = Query(default="en", max_length=5), repo=Depends(get_repo)):
-    """함께공(외국인) — lang(en · ja · zh)으로 된 제주 소개. 모르는 말이면 영어."""
+    """함께공(외국인) — lang(en · zh-TW · zh · ja)으로 된 제주 · 서귀포 소개. 모르는 말이면 영어."""
     data = topics.topic_data(repo, "global")
     guide = topics.global_guide(lang, data, repo.list_by_titles(topics.global_pick_titles(data)))
     for pick in guide["picks"]:
@@ -42,5 +42,5 @@ def local_guide(
     month: int | None = Query(default=None, ge=1, le=12, description="몇 월 기준으로 볼지. 없으면 이번 달"),
     repo=Depends(get_repo),
 ):
-    """탐라아라길(로컬상품) — 전통주 · 제철 특산품 · 양조장."""
+    """탐라아라길(로컬상품) — 양조장 소개 · 꽃 · 제철 특산품 · 전통주 · 양조장 위치."""
     return topics.local_guide(month or topics.this_month(), topics.topic_data(repo, "local"))
