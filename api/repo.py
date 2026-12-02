@@ -120,6 +120,12 @@ class SupabaseRepo:
         result = self.db.table("spots").upsert(rows, on_conflict="source,source_id").execute()
         return len(result.data)
 
+    def hide_spots(self, source: str, categories: list[str]) -> int:
+        """한 원본(source)의 몇 분류를 목록에서 숨깁니다. 지우지 않는 것은 그 곳을 찜한 사람이 있을 수 있어서입니다."""
+        result = (self.db.table("spots").update({"hidden": True})
+                  .eq("source", source).in_("category", categories).eq("hidden", False).execute())
+        return len(result.data)
+
     # ---------- 찜 ----------
     def list_favorites(self, user_id: str, before_id=None, size=20):
         """최근에 찜한 순. → [(찜 번호, 관광지), ...]  before_id 는 커서(그 번호보다 먼저 찜한 것부터)."""
