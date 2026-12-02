@@ -1,4 +1,7 @@
-"""편의 시설 샘플(숙소 · 게스트하우스 · 병원 · 약국 · 편의점 · 교통)을 공개 지도에서 받아 정리합니다.
+"""편의 시설 샘플(숙소 · 게스트하우스 · 편의점 · 교통)을 공개 지도에서 받아 정리합니다.
+
+병원 · 약국은 공공데이터(건강보험심사평가원)에서 고릅니다 → tools/public_places.py.
+이 도구를 다시 돌려도 그 줄(source 가 있는 줄)은 지우지 않고 남깁니다.
 
 실행(api 폴더):  python -m tools.make_sample_places
 결과: api/data/sample_places.json  — 넣을 때는  python -m tools.sync_spots --places
@@ -21,7 +24,7 @@ BOX = "(33.10,126.08,33.62,127.02)"  # 제주도를 담는 네모(남, 서, 북,
 QUERY = f"""[out:json][timeout:90];
 (
   nwr["tourism"~"^(hotel|motel|resort|guest_house|hostel)$"]["name"]{BOX};
-  nwr["amenity"~"^(hospital|pharmacy|bus_station|ferry_terminal)$"]["name"]{BOX};
+  nwr["amenity"~"^(bus_station|ferry_terminal)$"]["name"]{BOX};
   nwr["shop"="convenience"]["name"]{BOX};
   nwr["aeroway"="aerodrome"]["name"]{BOX};
 );
@@ -31,8 +34,6 @@ out center tags;"""
 RULES = {
     "숙소": (24, ["호텔", "리조트"], ["모텔", "찜질", "연회장"]),
     "게스트하우스": (20, ["게스트하우스", "호스텔"], ["찜질"]),
-    "병원": (18, ["병원", "의원", "의료원"], ["동물", "관리실", "교정", "장의사"]),
-    "약국": (20, ["약국"], ["편의점"]),
     "편의점": (24, ["CU", "GS25", "세븐일레븐", "이마트24", "편의점"], ["약국", "세탁", "CU 편의점"]),
     "교통": (14, ["공항", "터미널", "항"], ["나루터", "선착장", "포구"]),
 }
@@ -43,10 +44,6 @@ def category_of(tags: dict) -> str:
         return "숙소"
     if tags.get("tourism") in ("guest_house", "hostel"):
         return "게스트하우스"
-    if tags.get("amenity") == "hospital":
-        return "병원"
-    if tags.get("amenity") == "pharmacy":
-        return "약국"
     if tags.get("shop") == "convenience":
         return "편의점"
     return "교통"
@@ -122,11 +119,12 @@ def main() -> int:
             "lat": round(lat, 6),
             "lng": round(lng, 6),
             "phone": tags.get("phone", ""),
-            # 고르는 순서에만 쓰는 값: 병원 · 의료원 · 공항 · 터미널을 먼저 넣습니다
-            "rank": 0 if any(word in title for word in ("병원", "의료원", "공항", "터미널")) else 1,
+            # 고르는 순서에만 쓰는 값: 공항 · 터미널을 먼저 넣습니다
+            "rank": 0 if any(word in title for word in ("공항", "터미널")) else 1,
         })
 
-    places = []
+    # 공공데이터에서 온 줄(병원 · 약국, source = "hira")은 그대로 둡니다.
+    places = [place for place in json.loads(OUT.read_text(encoding="utf-8")) if place.get("source")] if OUT.exists() else []
     for category, (count, _, _) in RULES.items():
         chosen = pick_evenly(found[category], count)
         print(f"- {category}: 후보 {len(found[category])}곳 → {len(chosen)}곳 ({PLACE_PHOTOS[category]['file']})")
