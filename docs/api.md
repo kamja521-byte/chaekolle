@@ -125,7 +125,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 배포한 뒤 문제가 생기면 가장 먼저 여는 주소입니다. 키 값은 나오지 않고 "있다/없다"만 나옵니다.
 
 ```json
-{ "database": "ok", "spots": 68, "ai": "ai", "login": "on", "photos": 55 }
+{ "database": "ok", "spots": 68, "ai": "ai", "login": "on", "photos": 55, "topics": ["global", "local"] }
 ```
 
 - `database`: `ok` 또는 `error`(DB 주소·키가 틀렸거나 테이블이 없음). `error` 면 `spots` 는 `null`.
@@ -133,6 +133,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 - `ai`: `ai`(AI 키가 있어 AI 로 일정을 짬) 또는 `rule`(키가 없어 규칙으로만 짬).
 - `login`: `on` 또는 `off`(Supabase 설정이 비어 있음).
 - `photos`: 서버에 들어 있는 사진 수.
+- `topics`: DB(`topic_data` 표)에 자료가 들어 있는 기업 주제. `[]` 이면 아직 넣지 않은 것(서버는 `api/data/` 의 파일로 대신 답합니다), `null` 이면 DB 에 닿지 않거나 표가 없음(005 를 실행하지 않음).
 
 ### GET /meta
 
@@ -313,7 +314,9 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 
 ## 기업 주제 (2026-11-28 추가)
 
-기업이 낸 질문 세 가지를 지금 있는 데이터로 푼 샘플 기능입니다. 로그인 없이 볼 수 있습니다. 계산은 `api/services/topics.py`, 글과 샘플 자료는 `api/data/topic_global.json` · `api/data/topic_local.json` 에 있습니다.
+기업이 낸 질문 세 가지를 지금 있는 데이터로 푼 샘플 기능입니다. 로그인 없이 볼 수 있습니다. 계산은 `api/services/topics.py` 에 있습니다.
+
+글과 샘플 자료는 DB 의 `topic_data` 표(`supabase/migrations/005_topic_data.sql`)에서 읽습니다. 표에는 `api/data/topic_global.json` · `api/data/topic_local.json` 을 `python -m tools.sync_topics` 로 넣습니다. DB 에 그 주제의 줄이 없거나 표가 없으면 서버는 같은 파일로 대신 답합니다(응답 모양은 같음). 어느 쪽에서 읽는지는 `/status` 의 `topics` 로 봅니다.
 
 ### GET /topics
 

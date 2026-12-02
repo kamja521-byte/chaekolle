@@ -75,7 +75,7 @@ Docker Desktop 을 먼저 켭니다.
 docker compose -f dev/docker-compose.yml up -d
 ```
 
-- 처음 켤 때 `supabase/migrations/` 의 SQL(001 → 004)이 자동으로 실행됩니다. 이미 만들어 둔 로컬 DB 에 새 SQL 을 더할 때는 `docker compose -f dev/docker-compose.yml exec -T db psql -U postgres < supabase/migrations/004_ai_usage.sql` 처럼 직접 넣습니다.
+- 처음 켤 때 `supabase/migrations/` 의 SQL(001 → 005)이 자동으로 실행됩니다. 이미 만들어 둔 로컬 DB 에 새 SQL 을 더할 때는 `docker compose -f dev/docker-compose.yml exec -T db psql -U postgres < supabase/migrations/004_ai_usage.sql` 처럼 직접 넣습니다.
 - `api/.env` 에는 이렇게 넣어 둡니다.
 
   ```
@@ -85,6 +85,7 @@ docker compose -f dev/docker-compose.yml up -d
   ```
 
 - 처음 한 번, 서버 가상 환경을 켠 터미널에서 샘플 68건을 넣습니다: `python -m tools.sync_spots --sample`
+- 기업 주제 자료(외국인용 소개 · 술과 특산품 도감)도 넣습니다: `python -m tools.sync_topics`. `http://localhost:8000/status` 의 `topics` 가 `["global", "local"]` 이면 된 것입니다. 이미 만들어 둔 로컬 DB 라면 그 전에 `docker compose -f dev/docker-compose.yml exec -T db psql -U postgres < supabase/migrations/005_topic_data.sql` 로 표부터 만듭니다.
 - 끄기: `docker compose -f dev/docker-compose.yml down` (데이터 유지). 끝에 `-v` 를 붙이면 데이터까지 지웁니다. 예전 구성으로 만들어 둔 로컬 DB 가 있었다면, 이 구성으로 처음 켤 때 한 번은 비어 있으니 데이터를 다시 넣습니다.
 
 ### 2. 서버

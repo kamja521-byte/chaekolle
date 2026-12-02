@@ -257,6 +257,7 @@ class Status(BaseModel):
     ai: Literal["ai", "rule"]
     login: Literal["on", "off"]
     photos: int
+    topics: list[str] | None = None  # DB 에 자료가 들어 있는 기업 주제. None 이면 DB 에 닿지 않거나 표가 없음
 
 
 # ---------- 기업 주제 (routers/topics.py) ----------

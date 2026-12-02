@@ -3,6 +3,8 @@
 .env.*
 !.env.example
 !.env.local.example
+# web 의 배포용 서버 주소(비밀 아님)
+!web/.env.production
 env.json
 
 # 파이썬

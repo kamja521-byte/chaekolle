@@ -467,6 +467,58 @@ Supabase 무료 프로젝트(서울)와 Vercel 프로젝트 둘(서버 · 웹)�
 | ⏳ 확인 못 한 것 | 안드로이드 에뮬레이터 · 실제 폰에서 앱 화면. 관리자 계정의 아래 탭 6칸. 번역의 원어민 검수. 양조장 여섯 곳의 실제 위치 · 운영 여부(위치는 마을 수준의 대략 값) · 제철 달의 정확성 |
 
 
+## 제주 매거진 화면 `/magazine` (2026-12-01)
+
+참고한 디자인: 여행 매거진의 큰 표지 사진 + 짧은 문구, 예약 사이트의 "테마별 카드 줄". 새 서버 주소 없이 기존 `GET /meta` · `GET /spots` 만 씁니다.
+
+| 묶음 | 한 일 | 검사 | 실제로 켜서 본 것 (로컬 Docker DB 68건) |
+|---|---|---|---|
+| 웹 | 계산 `lib/magazine.ts`(표지 고르기 · 테마 선반), 불러오기 `hooks/useMagazine.ts`, 화면 `app/magazine/page.tsx`, 문구 `brand.ts` 의 `MAGAZINE`, 홈에 들어가는 링크 | lint 0 · 타입 0 · 테스트 146건(새 4건) | ✅ 넓은 화면(1280) · 폰 폭(375) 표지와 테마 12줄 표시, 가로 스크롤 없음, 홈의 링크 확인 |
+| 웹 | 불러오는 중 · 오류 · 결과 없음 상태 | — | ⏳ 서버를 끈 상태의 오류 화면은 눈으로 확인하지 않음(다른 화면과 같은 `ErrorBox` 사용) |
+| 웹 | `npm run build` | ✅ 빌드 성공 | — |
+
+### 내 Vercel 배포 확인 (2026-12-01)
+
+내 저장소에 GitHub 로 연결된 Vercel 프로젝트는 `jeju-hanbakwi`(Root `api`)와 `jeju-hanbakwi-6rh4`(Root `web`) 두 개입니다. README 의 `jeju-hanbakwi-web` · `jeju-hanbakwi-api` 주소는 원본 배포입니다.
+
+| 확인 | 결과 |
+|---|---|
+| 원본 서버 `jeju-hanbakwi-api.vercel.app` + Supabase | ✅ `check_live --skip-ai` 17개 통과 (DB 447건, 날씨, 401) |
+| 내 웹 `jeju-hanbakwi-6rh4.vercel.app` 의 `/`, `/magazine` | ✅ 200, 화면은 뜸 |
+| 내 웹 → 서버 연결 | ⏳ 화면이 `http://localhost:8000` 을 부름 — Vercel 웹 프로젝트에 `NEXT_PUBLIC_API_URL` 이 없음 |
+| 내 서버 프로젝트 `jeju-hanbakwi` | ⏳ 브랜치 주소는 Vercel 로그인(배포 보호)으로 막힘, 정식 주소 미확인. `SUPABASE_URL` · `SUPABASE_SERVICE_ROLE_KEY` 설정 여부 미확인 |
+| 내 웹 → 내 서버 주소 | `web/.env.production` 에 `NEXT_PUBLIC_API_URL=https://jeju-hanbakwi-self.vercel.app` (비밀 아님). 로컬 빌드 결과물에 이 주소가 들어간 것 확인 ✅ · 배포 반영은 병합 뒤 확인 ⏳ |
+| 내 서버 `jeju-hanbakwi-self.vercel.app` | `/health` · `/meta` · 401 ✅ / `/status` · `/spots` 500 ⏳ — Vercel 서버 프로젝트의 Supabase 변수 확인 필요 |
+
+### 내 배포 최종 확인 (2026-12-01) — 웹 · 서버 · DB 모두 연결
+
+| 구간 | 결과 |
+|---|---|
+| 내 Supabase(`wogqqrnwuhfbghcegluz`) | ✅ 표 5개(001~004), 샘플 관광지 68건 |
+| 내 서버 `jeju-hanbakwi-self.vercel.app` | ✅ `/status` database ok · spots 68, `check_live --skip-ai` DB · 필터 · 검색 · 상세 · 사진 · 날씨 · 401 통과 |
+| 내 웹 `jeju-hanbakwi-6rh4.vercel.app` | ✅ `/magazine` 표지(성산일출봉)와 카드 61장, 홈 추천 8곳. 1280 · 375 폭 |
+
+막혔던 곳과 고친 방법(다음 사람을 위해):
+- `SUPABASE_URL` 끝에 `/rest/v1` 이 붙어 주소가 `/rest/v1/rest/v1/spots` 로 겹침 → `https://<프로젝트 ID>.supabase.co` 만 넣음
+- `SUPABASE_SERVICE_ROLE_KEY` 에 공개 키(`sb_publishable_`)를 넣어 401 → 비밀 키(`sb_secret_`)로 바꿈
+- 변수를 바꾼 뒤에는 Production 을 다시 배포해야 반영됨
+- ⏳ 구글 로그인 · 찜 · 일정 저장, AI 일정(`GEMINI_API_KEY` 없음 → 규칙 방식)은 확인하지 않음
+
+## 기업 주제 자료를 DB 에 연결 (2026-12-01)
+
+지금까지 파일(`api/data/topic_global.json` · `topic_local.json`)에서 바로 읽던 기업 주제 자료를 DB 의 `topic_data` 표에서 읽게 했습니다. 로컬 Docker DB 와 서버를 잇는 순서는 [topics.md](topics.md#자료가-db-로-가는-길).
+
+| 무엇 | 내용 |
+|---|---|
+| DB | `supabase/migrations/005_topic_data.sql` — `topic_data(id, data jsonb, updated_at)`, 서버(service_role)만 읽고 씀. `dev/docker-compose.yml` 이 처음 켤 때 함께 실행 |
+| 넣기 도구 | `python -m tools.sync_topics` (`--dry-run` 은 넣지 않고 보기만). 다시 실행하면 덮어씀 |
+| 서버 | `repo.get_topic_data` · `list_topic_ids` · `upsert_topic_data`. `/topics/global` · `/topics/local` 은 DB 를 먼저 읽고, 줄이나 표가 없으면 파일로 대신 답함. `/status` 에 `topics` 추가 |
+| 응답 모양 | `/topics/*` 는 그대로(웹 · 앱 고칠 것 없음). `/status` 에 칸 하나 더함 — 웹 · 앱은 `/status` 를 부르지 않음 |
+| 자동 테스트 | ✅ 서버 pytest 201건(새 4건: DB 에서 읽기, 비었거나 표가 없을 때 파일로, 넣기 도구, `/status` 의 `topics`) |
+| 로컬 실행 (Docker DB) | ✅ `docker compose up` 으로 표가 생김(`\d topic_data`) / 넣기 전 `/status` 의 `topics` = `[]`, 화면 자료는 파일로 나옴 / `sync_topics` 뒤 `["global", "local"]`, DB 에 두 줄 / DB 에서 `notice` 를 직접 바꾸면 `/topics/local` 에 바로 나옴 / 표 이름을 잠시 바꿔 없애도 `/topics/local` · `/topics/global` 은 200, `/status` 의 `topics` = `null` / `tools.check_live` 30개 통과(실패 1개는 날씨 — 작업한 환경에서 Open-Meteo 에 나갈 수 없음) |
+| 로컬 화면 — 웹 | ✅ 로컬 서버 + Docker DB 로 `/topics/local` 을 열어, DB 에서 바꾼 안내 글이 화면 맨 위에 그대로 나오는 것을 확인(확인 뒤 `sync_topics` 로 되돌림). `/topics/global` 영어 소개 표시 |
+| ⏳ 확인 못 한 것 | 운영 Supabase 에 005 실행과 `sync_topics` — 운영 키가 없어 못 함(그 전에도 화면은 파일로 그대로 나옴). 앱 화면 — 응답 모양이 같아 고친 곳이 없음. 날씨 실측 — 위 이유 |
+
 ## 공공데이터로 바꾸기 — 관광지 · 병원 · 약국 (2026-12-01)
 
 자세한 것은 [public-data.md](public-data.md).

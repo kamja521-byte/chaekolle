@@ -37,3 +37,10 @@ def test_status_survives_a_broken_database(client):
     assert response.status_code == 200  # 고장 났을 때 보려고 만든 주소라, 스스로는 죽지 않아야 합니다
     assert response.json()["database"] == "error"
     assert response.json()["spots"] is None
+    assert response.json()["topics"] is None
+
+
+def test_status_tells_which_topics_are_in_db(client, repo):
+    assert client.get("/status").json()["topics"] == []          # 아직 넣지 않음 → 파일로 대신 답하는 중
+    repo.upsert_topic_data("local", {"notice": "..."})
+    assert client.get("/status").json()["topics"] == ["local"]

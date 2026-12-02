@@ -85,7 +85,7 @@
 
 ### 1. DB 만들기
 
-Supabase 대시보드 > SQL Editor 에 [`supabase/migrations/`](supabase/migrations) 의 SQL 파일을 **번호 순서대로**(001 → 002) 붙여 넣고 실행합니다.
+Supabase 대시보드 > SQL Editor 에 [`supabase/migrations/`](supabase/migrations) 의 SQL 파일을 **번호 순서대로**(001 → 005) 붙여 넣고 실행합니다.
 
 ### 2. 서버 (api)
 
@@ -96,6 +96,7 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 copy .env.example .env            # 그다음 .env 를 열어 값을 채웁니다
 python -m tools.sync_spots --sample   # 샘플 관광지 68건 넣기 (사진 포함)
+python -m tools.sync_topics           # 기업 주제 자료(외국인용 소개 · 술과 특산품) 넣기
 uvicorn main:app --reload
 ```
 
