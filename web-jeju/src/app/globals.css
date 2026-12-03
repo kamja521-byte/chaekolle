@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/*
+  디자인 토큰 — 브랜드를 바꾸려면 이 값 몇 개만 고치세요.
+  @theme 안에 --color-이름 으로 적으면 bg-이름, text-이름, border-이름 처럼 바로 쓸 수 있습니다.
+*/
+@theme {
+  --color-primary: #f26b1d; /* 감귤 오렌지: 주요 버튼, 선택된 칩 */
+  --color-primary-dark: #d4560f; /* 버튼 눌림·호버 */
+  --color-secondary: #0f766e; /* 바다 틸: 태그, 링크 */
+  --color-ink: #1f2430; /* 본문 글자 */
+  --color-muted: #6b7280; /* 보조 글자 */
+  --color-line: #e7e2da; /* 테두리 */
+  --color-sand: #faf7f2; /* 페이지 바탕 */
+  --color-surface: #ffffff; /* 카드 바탕 */
+
+  --radius-card: 16px;
+  --radius-pill: 999px;
+
+  --font-sans: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI",
+    "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+
+body {
+  background: var(--color-sand);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* 키보드로 이동할 때 포커스가 항상 보이게 합니다(접근성). */
+:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+/* 폰에서 입력칸 글자가 16px 보다 작으면, 아이폰 브라우저가 칸을 누를 때 화면을 확대해 버립니다.
+   그래서 폰 폭에서는 입력칸 글자를 16px 로 맞춥니다(PC 는 디자인대로 14px). */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* 지도의 확대·축소 단추를 손가락으로 누르기 좋게 키웁니다(기본 30px → 40px). */
+/* Leaflet 의 기본 스타일이 나중에 불려 와도 이기도록 단추 이름까지 적습니다. */
+.leaflet-touch .leaflet-bar a.leaflet-control-zoom-in,
+.leaflet-touch .leaflet-bar a.leaflet-control-zoom-out {
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+}
+
+/* 지도 핀(divIcon)에 쓰는 모양 */
+.jeju-pin {
+  background: var(--color-primary);
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+}

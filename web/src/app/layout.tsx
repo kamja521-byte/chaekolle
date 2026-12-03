@@ -1,32 +1,21 @@
-import type { Metadata, Viewport } from "next";
-import "./globals.css";
-import { AuthProvider } from "@/components/AuthProvider";
+// 모든 화면에 공통으로 씌우는 틀: 한국어 설정, 탭 제목, 머리줄(메뉴), 본문 폭.
+import type { Metadata } from "next";
 import { Header } from "@/components/Header";
 import { BRAND } from "@/lib/brand";
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: `${BRAND.name} - ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
-  description: BRAND.description,
+  title: BRAND.name,
+  description: BRAND.intro,
 };
 
-export const viewport: Viewport = { themeColor: "#F26B1D" };
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko">
-      <head>
-        {/* Pretendard 글꼴. 불러오지 못하면 globals.css 의 시스템 글꼴로 대체됩니다. */}
-        <link
-          rel="stylesheet"
-          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
-        />
-      </head>
-      <body className="min-h-screen antialiased">
-        <AuthProvider>
-          <Header />
-          {/* 아래 pb-24 는 좁은 화면에서 하단 탭에 내용이 가리지 않게 하는 여백 */}
-          <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 md:pb-12">{children}</main>
-        </AuthProvider>
+    <html lang="ko" className="h-full antialiased">
+      <body className="min-h-full">
+        <Header />
+        {/* 좁은 화면에서는 하단 탭이 본문을 가리지 않도록 아래 여백(pb-24)을 넉넉히 둡니다. */}
+        <main className="mx-auto max-w-5xl px-4 pb-24 pt-8 md:pb-12 md:pt-12">{children}</main>
       </body>
     </html>
   );

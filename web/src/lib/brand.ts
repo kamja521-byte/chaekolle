@@ -1,20 +1,21 @@
-// 서비스 이름과 문구를 한 곳에 모았습니다. 브랜드를 바꾸려면 여기만 고치세요.
+// 서비스 이름과 화면 문구를 한 곳에 모았습니다. 문구를 바꾸려면 화면 파일이 아니라 여기만 고치세요.
 export const BRAND = {
-  name: "제주 한 바퀴",
-  tagline: "AI와 함께 짜는 나만의 제주 여행",
-  description:
-    "날씨와 취향에 맞는 제주 관광지를 찾고, AI가 일자별 여행 일정을 짜 드려요.",
-  greeting: "어디로 한 바퀴 돌까요?",
+  name: "책올레",
+  greeting: "어떤 책방으로 걸어 볼까요?",
+  intro: "오름 사이, 돌담 너머, 작은 책방들이 당신을 기다리고 있어요.",
+  searchPlaceholder: "책방 이름이나 동네를 검색해 보세요",
+  searchButton: "검색",
+  themeTitle: "테마로 찾기",
 };
 
-// 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록
+// 상단 메뉴(넓은 화면)와 하단 탭(좁은 화면)이 함께 쓰는 목록입니다.
+// 아직 이 주소들의 화면은 없어서, 누르면 "페이지 없음(404)"이 보입니다. 화면은 기능마다 하나씩 만듭니다.
 export const NAV_ITEMS = [
-  { href: "/", label: "홈", icon: "home" },
-  { href: "/explore", label: "탐색", icon: "compass" },
-  { href: "/planner", label: "AI 플래너", icon: "sparkles" },
-  { href: "/topics", label: "기업 주제", icon: "building" },
-  { href: "/my", label: "내 여행", icon: "heart" },
+  { href: "/region", label: "지역" },
+  { href: "/theme", label: "테마" },
+  { href: "/course", label: "코스" },
+  { href: "/story", label: "이야기" },
 ] as const;
 
-// 관리자(/me 의 is_admin)에게만 메뉴 끝에 더해 보이는 항목. 숨기는 것은 편의일 뿐, 막는 일은 서버가 합니다.
-export const ADMIN_NAV_ITEM = { href: "/admin", label: "관리자", icon: "shield" } as const;
+// 첫 화면의 테마 칩. 서버(api)가 생기면 서버에서 받아 오도록 바꿀 자리입니다.
+export const THEMES = ["독립서점", "북카페", "그림책", "바다 보이는", "오름 근처", "북스테이"] as const;

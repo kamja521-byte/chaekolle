@@ -1,43 +1,30 @@
 "use client";
 
-// 알약 모양 검색바. 확인(엔터)을 누르면 onSearch 로 글자를 넘깁니다.
-import { useState } from "react";
-import { Search } from "lucide-react";
+// 알약 모양 검색창. 검색 결과를 줄 서버(api)가 아직 없어서, 지금은 입력과 버튼 모양까지만 만듭니다.
+// 확인(Enter)을 눌러도 페이지가 새로 고쳐지지 않도록 기본 동작만 막아 둡니다.
+import { BRAND } from "@/lib/brand";
 
-// label: 화면 읽기 프로그램이 읽어 줄 입력칸 이름(관리자 화면처럼 관광지가 아닌 것을 찾을 때 바꿉니다).
-type Props = { initial?: string; onSearch: (q: string) => void; placeholder?: string; label?: string };
-
-export function SearchBar({
-  initial = "",
-  onSearch,
-  placeholder = "관광지 이름이나 키워드를 검색해 보세요",
-  label = "관광지 검색",
-}: Props) {
-  const [text, setText] = useState(initial);
-
+export function SearchBar() {
   return (
     <form
       role="search"
-      onSubmit={(event) => {
-        event.preventDefault(); // 페이지가 새로고침되지 않게 막기
-        onSearch(text.trim());
-      }}
-      className="flex items-center gap-2 rounded-pill border border-line bg-surface py-1.5 pl-4 pr-1.5 shadow-sm"
+      onSubmit={(event) => event.preventDefault()}
+      className="flex items-center gap-2 rounded-pill border border-line bg-surface py-2 pl-5 pr-2 shadow-sm focus-within:border-primary"
     >
-      <Search size={18} className="text-muted" aria-hidden="true" />
+      <label htmlFor="search" className="sr-only">
+        {BRAND.searchPlaceholder}
+      </label>
       <input
+        id="search"
         type="search"
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        placeholder={placeholder}
-        aria-label={label}
-        className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none placeholder:text-muted"
+        placeholder={BRAND.searchPlaceholder}
+        className="min-w-0 flex-1 bg-transparent py-2 outline-none placeholder:text-muted"
       />
       <button
         type="submit"
-        className="rounded-pill bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
+        className="rounded-pill bg-primary px-5 py-2 font-semibold text-white transition-colors hover:bg-primary-dark"
       >
-        검색
+        {BRAND.searchButton}
       </button>
     </form>
   );
