@@ -55,7 +55,7 @@ body {
 /* 지도 핀(divIcon)에 쓰는 모양 */
 .jeju-pin {
   background: var(--color-primary);
-  border: 3px solid #fff;
+  border: 3px solid var(--color-surface);
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);

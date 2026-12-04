@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   description: BRAND.description,
 };
 
+// 폰 브라우저 주소창 색. <meta> 태그 값이라 CSS 변수(var(--color-primary))를 읽지 못해 값을 직접 적습니다.
+// globals.css 의 --color-primary 를 바꾸면 여기도 같이 바꿔 주세요.
 export const viewport: Viewport = { themeColor: "#F26B1D" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

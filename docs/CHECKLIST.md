@@ -614,3 +614,16 @@ emulator -avd Medium_Phone_API_37.0 -gpu host        # Android SDK 의 emulator 
 flutter devices
 flutter run -d emulator-5554 --release --dart-define-from-file=env.json   # env.json 의 API_URL = 운영 서버 주소
 ```
+
+## 디자인 토큰 맞추기 — 웹 (2026-12-04)
+
+`docs/design.md` 의 토큰 표와 `web/src/app/globals.css` 의 `@theme` 을 비교했습니다.
+
+| 무엇 | 내용 |
+|---|---|
+| 토큰 비교 | ✅ 색 8개(primary · primary-dark · secondary · ink · muted · line · sand · surface), 모서리 2개(카드 16px · 알약 999px), 글꼴(Pretendard) 모두 이미 같음 — 고칠 것 없음 |
+| 직접 쓴 색 코드 | ✅ `globals.css` 지도 핀 테두리 `#fff` → `var(--color-surface)` (같은 값이라 모양은 그대로) |
+| 남겨 둔 곳 | `layout.tsx` 의 `themeColor: "#F26B1D"` — 폰 주소창 색을 정하는 `<meta>` 값이라 CSS 변수를 못 읽음. `--color-primary` 와 같이 바꾸라는 주석만 붙임 |
+| 자동 테스트 | ✅ 웹 lint 0 · 타입 0 · vitest 146건 · 빌드 성공 |
+| 화면 확인 | ✅ 빌드된 CSS 에서 핀 테두리가 `var(--color-surface)`, `--color-surface:#fff` 로 풀리는 것 확인 · ⏳ 브라우저로 지도 핀을 눈으로 본 것은 못 함(이 작업 환경에 API 서버 · DB 가 없어 지도에 핀이 안 뜸) |
+| 범위 밖 | `bg-teal-50`, `from-orange-100` 처럼 Tailwind 기본 색 이름을 쓴 곳(날씨 배너 · 대체 그림 · 태그 등)은 색 코드가 아니고 바꾸면 모양이 달라져서 그대로 둠 |
