@@ -28,6 +28,15 @@ class _JejuAppState extends State<JejuApp> {
   late final AiKeyStore _aiKey = widget.aiKey ?? AiKeyStore(MemoryKeyVault());
 
   @override
+  void initState() {
+    super.initState();
+    // 첫 화면을 다 그린 뒤에 찜 목록을 불러옵니다(그리는 도중에 불러오지 않기).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _favorites.start();
+    });
+  }
+
+  @override
   void dispose() {
     _favorites.dispose();
     _shell.dispose();

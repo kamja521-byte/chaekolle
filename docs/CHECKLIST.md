@@ -664,3 +664,16 @@ flutter run -d emulator-5554 --release --dart-define-from-file=env.json   # env.
 | `/me/favorites` 목록 · 한 곳 확인 · 추가 · 삭제 메서드 | ✅ 코드 · ⏳ 실행 | `docs/api.md` 와 주소 대조 |
 | 401 이면 서버 설명과 상관없이 "로그인이 필요해요." | ✅ 코드 · ⏳ 실행 | 테스트를 먼저 고친 뒤(`Invalid token` → 안내 문구) `_detailOf` 에서 401 을 맨 앞에 처리 |
 | `flutter analyze` · `flutter test` | ⏳ | 클라우드에 Flutter 가 없음. 내 PC 에서 확인 필요 |
+
+## 앱 찜 — 그린 뒤 불러오기 (2026-12-04)
+
+| 항목 | 상태 | 확인한 방법 |
+| --- | --- | --- |
+| 하트와 "내 여행 → 찜한 곳"이 같은 목록 | ✅ | 둘 다 `AppScope` 의 `FavoritesStore` 하나를 씀 |
+| 하트 연달아 눌러도 요청 1번 | ✅ | `favorites_store_test` "두 번 눌러도 요청 1번" |
+| 로그아웃하면 목록 비움 | ✅ | 테스트 추가 "로그아웃하면 찜 목록을 비운다" |
+| 로그인 전 하트 → 로그인 안내 | ✅ | `spot_detail_screen` 의 `showLoginPrompt` (화면 테스트 있음) |
+| 그리는 도중이 아니라 그린 뒤 불러오기 | ✅ | 만들 때는 요청하지 않고 `app.dart` 의 첫 프레임 뒤 `start()` — 테스트 추가 |
+| `flutter test` | ✅ | 클라우드에 Flutter 3.50.1 설치 후 179개 통과 |
+| `flutter analyze` | ✅ | 오류 · 경고 0. info 40건은 모두 Flutter 3.50 의 `material.dart` 이름 변경 알림(수업 버전에는 없음) |
+| 에뮬레이터에서 실제 찜 | ⏳ | 클라우드에 에뮬레이터 · 구글 로그인이 없음 |

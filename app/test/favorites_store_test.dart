@@ -71,6 +71,7 @@ class PagedFavApi extends FakeApi {
 
 void main() {
   final spot = Spot.fromJson(spotJson(id: 7, title: '한라산'));
+  List<Spot> manySpots(int n) => [for (var i = 1; i <= n; i++) Spot.fromJson(spotJson(id: i, title: '찜 $i'))];
 
   test('toggle: 기다리지 않고 두 번 눌러도 요청 1번, 목록에 1개', () async {
     final api = FavApi();
@@ -85,10 +86,35 @@ void main() {
     expect(store.items.map((s) => s.id), [7]);
   });
 
+  test('만들기만 해서는 서버에 묻지 않고, start 뒤에 불러온다', () async {
+    final api = PagedFavApi(manySpots(3));
+    final store = FavoritesStore(api: api, auth: FakeAuth(loggedIn: true));
+    await pumpEventQueue();
+    expect(api.cursors, isEmpty); // 화면을 그리는 도중(만들 때)에는 요청하지 않음
+
+    store.start();
+    store.start(); // 두 번 불러도 한 번만
+    await pumpEventQueue();
+    expect(api.cursors, [null]);
+    expect(store.items.map((s) => s.id), [1, 2, 3]);
+  });
+
+  test('로그아웃하면 찜 목록을 비운다', () async {
+    final auth = FakeAuth(loggedIn: true);
+    final store = FavoritesStore(api: PagedFavApi(manySpots(2)), auth: auth)..start();
+    await pumpEventQueue();
+    expect(store.items, hasLength(2));
+
+    auth.setLoggedIn(false);
+    expect(store.items, isEmpty);
+    expect(store.isFavorite(1), false);
+    expect(store.hasMore, false);
+  });
+
   test('refresh: 기다리는 사이 로그아웃하면 이전 사용자의 찜을 다시 채우지 않는다', () async {
     final api = FavApi();
     final auth = FakeAuth(loggedIn: true);
-    final store = FavoritesStore(api: api, auth: auth); // 생성 즉시 refresh 시작
+    final store = FavoritesStore(api: api, auth: auth)..start(); // start 가 refresh 를 시작
 
     auth.setLoggedIn(false); // 응답이 오기 전에 로그아웃
     api.favoritesGate.complete(CursorPage(items: [spot], nextCursor: null));
@@ -98,11 +124,9 @@ void main() {
     expect(store.loading, false);
   });
 
-  List<Spot> manySpots(int n) => [for (var i = 1; i <= n; i++) Spot.fromJson(spotJson(id: i, title: '찜 $i'))];
-
-  // 로그인 상태로 만들면 생성자가 첫 묶음을 불러오므로, 그것이 끝나기를 기다립니다.
+  // 로그인 상태로 start 하면 첫 묶음을 불러오므로, 그것이 끝나기를 기다립니다.
   Future<FavoritesStore> loggedInStore(ApiClient api) async {
-    final store = FavoritesStore(api: api, auth: FakeAuth(loggedIn: true));
+    final store = FavoritesStore(api: api, auth: FakeAuth(loggedIn: true))..start();
     await pumpEventQueue();
     return store;
   }

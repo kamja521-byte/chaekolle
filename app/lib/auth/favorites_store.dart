@@ -6,13 +6,21 @@ import 'auth_service.dart';
 
 /// 내가 찜한 관광지. 상세 화면의 하트와 "내 여행 > 찜한 곳"이 같은 값을 보게 한곳에 둡니다.
 class FavoritesStore extends ChangeNotifier {
-  FavoritesStore({required this.api, required this.auth}) {
-    auth.addListener(_onAuthChanged);
-    _onAuthChanged();
-  }
+  /// 만들기만 해서는 서버에 묻지 않습니다. 첫 화면을 그린 뒤 [start] 를 불러 주세요.
+  /// (화면을 그리는 도중에 요청·알림이 일어나면 Flutter 가 오류를 내거나 화면이 덜 그려질 수 있습니다)
+  FavoritesStore({required this.api, required this.auth});
 
   final ApiClient api;
   final AuthService auth;
+  bool _started = false;
+
+  /// 로그인 상태를 듣기 시작하고, 로그인돼 있으면 첫 목록을 불러옵니다. 두 번 불러도 한 번만 합니다.
+  void start() {
+    if (_started) return;
+    _started = true;
+    auth.addListener(_onAuthChanged);
+    _onAuthChanged();
+  }
 
   List<Spot> items = [];
   int? nextCursor; // 서버가 준 값을 그대로 보관. null 이면 끝.
@@ -147,7 +155,7 @@ class FavoritesStore extends ChangeNotifier {
 
   @override
   void dispose() {
-    auth.removeListener(_onAuthChanged);
+    if (_started) auth.removeListener(_onAuthChanged);
     super.dispose();
   }
 }
