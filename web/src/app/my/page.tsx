@@ -11,6 +11,7 @@ import { Loading } from "@/components/States";
 import { TripList } from "@/components/TripList";
 import { btnOutline, chip } from "@/components/ui";
 import { useFavorites } from "@/hooks/useFavorites";
+import { FAVORITE, MY_MENU } from "@/lib/brand";
 import { useTrips } from "@/hooks/useTrips";
 
 export default function MyPage() {
@@ -22,8 +23,8 @@ export default function MyPage() {
   if (!token) {
     return (
       <div className="mx-auto max-w-md space-y-4 py-10 text-center">
-        <h1 className="text-2xl font-extrabold">내 여행</h1>
-        <p className="text-muted">로그인하면 마음에 든 장소를 찜하고, AI가 짠 일정을 저장해 둘 수 있어요.</p>
+        <h1 className="text-2xl font-extrabold">{MY_MENU}</h1>
+        <p className="text-muted">{FAVORITE.myIntro}</p>
         <div className="flex justify-center">
           <LoginPanel />
         </div>
@@ -53,7 +54,7 @@ function MyContent({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold">내 여행</h1>
+          <h1 className="text-2xl font-extrabold">{MY_MENU}</h1>
           {email && <p className="break-all text-sm text-muted">{email}</p>}
         </div>
         <button type="button" onClick={onSignOut} className={btnOutline}>
@@ -88,9 +89,9 @@ function MyTabs({
 }) {
   return (
     <>
-      <div className="flex gap-2" role="tablist" aria-label="내 여행 보기">
+      <div className="flex gap-2" role="tablist" aria-label={`${MY_MENU} 보기`}>
         <button type="button" role="tab" aria-selected={tab === "favorites"} onClick={() => setTab("favorites")} className={chip(tab === "favorites")}>
-          찜한 곳
+          {FAVORITE.tab}
         </button>
         <button type="button" role="tab" aria-selected={tab === "trips"} onClick={() => setTab("trips")} className={chip(tab === "trips")}>
           저장한 일정

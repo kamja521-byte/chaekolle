@@ -2,6 +2,7 @@
 import { MoreButton } from "@/components/MoreButton";
 import { SpotCard } from "@/components/SpotCard";
 import { Empty, ErrorBox, Loading } from "@/components/States";
+import { FAVORITE } from "@/lib/brand";
 import type { Spot } from "@/lib/types";
 
 export function FavoriteList({
@@ -29,7 +30,7 @@ export function FavoriteList({
   // 받은 것이 하나도 없는데 오류가 있으면 첫 묶음부터 실패한 것 → 큰 오류 상자 + 다시 시도
   if (error && spots.length === 0 && !hasMore) return <ErrorBox message={error} onRetry={onRetry} />;
   // 남은 묶음이 있으면 "비었다"고 하지 않습니다(받아 둔 것을 모두 찜 해제한 경우).
-  if (spots.length === 0 && !hasMore) return <Empty title="아직 찜한 곳이 없어요" hint="마음에 드는 장소의 하트를 눌러 보세요." />;
+  if (spots.length === 0 && !hasMore) return <Empty title={FAVORITE.emptyTitle} hint={FAVORITE.emptyHint} />;
 
   return (
     <div className="space-y-4">
@@ -45,7 +46,7 @@ export function FavoriteList({
             spot={spot}
             footer={
               <button type="button" onClick={() => onUnfavorite(spot.id)} className="-my-1.5 inline-flex min-h-9 items-center text-sm font-semibold text-primary hover:underline">
-                찜 해제
+                {FAVORITE.remove}
               </button>
             }
           />

@@ -5,6 +5,7 @@ import { BarChart3 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { UsageView } from "@/components/UsageView";
 import { card } from "@/components/ui";
+import { MY_MENU } from "@/lib/brand";
 
 export function MyUsageSettings() {
   const { loading, token } = useAuth();
@@ -21,7 +22,7 @@ export function MyUsageSettings() {
       {loading ? null : token ? (
         <UsageView scope="me" token={token} />
       ) : (
-        <p className="rounded-card bg-sand p-3 text-sm">로그인하면 내 사용량을 볼 수 있어요. (내 여행 메뉴에서 로그인)</p>
+        <p className="rounded-card bg-sand p-3 text-sm">로그인하면 내 사용량을 볼 수 있어요. ({MY_MENU} 메뉴에서 로그인)</p>
       )}
     </section>
   );

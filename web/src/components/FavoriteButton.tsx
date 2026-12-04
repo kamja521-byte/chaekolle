@@ -6,6 +6,7 @@ import { useCallback, useState } from "react";
 import { Heart } from "lucide-react";
 import { addFavorite, errorMessage, isFavorite, removeFavorite } from "@/lib/api";
 import { useAsync } from "@/hooks/useAsync";
+import { FAVORITE } from "@/lib/brand";
 import { useAuth } from "./AuthProvider";
 import { LoginDialog } from "./LoginPanel";
 import { btnOutline } from "./ui";
@@ -47,14 +48,14 @@ export function FavoriteButton({ spotId }: { spotId: number }) {
     <>
       <button type="button" onClick={toggle} disabled={busy} aria-pressed={favorite} className={btnOutline}>
         <Heart size={18} aria-hidden="true" className={favorite ? "fill-primary text-primary" : ""} />
-        {favorite ? "찜한 곳" : "찜하기"}
+        {favorite ? FAVORITE.added : FAVORITE.add}
       </button>
       {error && (
         <p role="alert" className="text-sm text-primary">
           {error}
         </p>
       )}
-      {showLogin && <LoginDialog message="찜하려면 로그인이 필요해요." onClose={() => setShowLogin(false)} />}
+      {showLogin && <LoginDialog message={FAVORITE.loginNeeded} onClose={() => setShowLogin(false)} />}
     </>
   );
 }

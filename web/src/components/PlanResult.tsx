@@ -5,6 +5,7 @@ import { Save } from "lucide-react";
 import { ItineraryView } from "@/components/ItineraryView";
 import { LoginDialog } from "@/components/LoginPanel";
 import { btnOutline, btnPrimary, inputClass } from "@/components/ui";
+import { MY_MENU } from "@/lib/brand";
 import type { PlanResponse } from "@/lib/types";
 
 /** usePlanner 의 save 묶음과 같은 모양입니다. */
@@ -60,9 +61,9 @@ export function PlanResult({
           role="status"
           className="rounded-card border border-line bg-surface p-5 text-sm"
         >
-          <b>내 여행에 자동으로 저장했어요.</b> 제목: {plan.saved_trip.title}{" "}
+          <b>{MY_MENU}에 자동으로 저장했어요.</b> 제목: {plan.saved_trip.title}{" "}
           <Link href="/my" className="font-semibold text-primary underline">
-            내 여행 열기
+            {MY_MENU} 열기
           </Link>
         </p>
       ) : (
@@ -75,7 +76,7 @@ export function PlanResult({
             className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5 sm:flex-row sm:items-end"
           >
             <label className="flex-1 space-y-2">
-              <span className="font-semibold">내 여행에 저장</span>
+              <span className="font-semibold">{MY_MENU}에 저장</span>
               <input
                 value={save.title}
                 onChange={(event) => save.setTitle(event.target.value)}
@@ -96,7 +97,7 @@ export function PlanResult({
           </form>
           {save.saved && (
             <p role="status" className="text-sm text-secondary">
-              저장했어요. &quot;내 여행&quot; 탭에서 볼 수 있어요.
+              저장했어요. &quot;{MY_MENU}&quot; 탭에서 볼 수 있어요.
             </p>
           )}
           {save.saveError && (
