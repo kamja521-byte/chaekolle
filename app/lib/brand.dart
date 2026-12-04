@@ -10,6 +10,15 @@ class Brand {
   static const String loginNotReady = '로그인 설정이 아직 없어요';
 }
 
+/// 하단 탭(넓은 화면은 왼쪽 메뉴)의 이름. 웹 brand.ts 의 NAV_ITEMS 와 같은 자리입니다.
+class TabText {
+  static const String home = '홈';
+  static const String explore = '탐색';
+  static const String planner = 'AI 플래너';
+  static const String topics = '기업 주제';
+  static const String myTrips = '내 여행';
+}
+
 /// 제주 매거진 화면의 문구 (웹 brand.ts 의 MAGAZINE 과 같은 글).
 class MagazineText {
   static const String issue = 'Jeju Magazine · 이번 호 표지';

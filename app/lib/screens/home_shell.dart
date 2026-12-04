@@ -14,11 +14,11 @@ class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
 
   static const _tabs = [
-    (icon: Icons.home_outlined, selected: Icons.home, label: '홈'),
-    (icon: Icons.explore_outlined, selected: Icons.explore, label: '탐색'),
-    (icon: Icons.auto_awesome_outlined, selected: Icons.auto_awesome, label: 'AI 플래너'),
-    (icon: Icons.business_outlined, selected: Icons.business, label: '기업 주제'),
-    (icon: Icons.luggage_outlined, selected: Icons.luggage, label: '내 여행'),
+    (icon: Icons.home_outlined, selected: Icons.home, label: TabText.home),
+    (icon: Icons.explore_outlined, selected: Icons.explore, label: TabText.explore),
+    (icon: Icons.auto_awesome_outlined, selected: Icons.auto_awesome, label: TabText.planner),
+    (icon: Icons.business_outlined, selected: Icons.business, label: TabText.topics),
+    (icon: Icons.luggage_outlined, selected: Icons.luggage, label: TabText.myTrips),
   ];
 
   @override

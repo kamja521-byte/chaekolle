@@ -193,6 +193,11 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 - 겪은 일: 변수 이름을 `EMINI_API_KEY` 로 잘못 저장했는데, Vercel 편집 창에서는 Key 칸이 잠겨 있어 이름을 고칠 수 없음 → 새로 추가하고 틀린 줄은 지워야 함([배포 안내](deploy.md) "자주 막히는 곳"에 적음)
 - ⏳ 배포 주소의 관리자 화면, 운영 계정으로 찜 20개 초과 "더 보기": 배포 웹에 로그인한 상태가 필요해 아직 확인하지 못함
 
+### 앱 탭 이름을 brand.dart 로 (2026-12-04)
+
+- ✅ `home_shell.dart` 에 직접 적혀 있던 탭 이름 다섯 개를 `brand.dart` 의 `TabText` 로 옮김(글자는 그대로라 화면 · 테스트의 `find.text('탐색')` 등은 영향 없음). 탭 색은 `AppColors` 만 씀
+- ⏳ `flutter analyze` · `flutter test` · 화면 확인은 하지 못함(이 작업 환경에 Flutter 가 없음). 학생 PC 에서 확인 필요
+
 ### 앱 대체 그림 색을 theme.dart 로 (2026-12-04)
 
 - ✅ `widgets/spot_image.dart` 에 직접 적혀 있던 대체 그림 그라데이션 세 쌍을 `theme.dart` 의 `AppColors.fallbackSea · fallbackGreen · fallbackSand` 로 옮김(값은 그대로). `app/lib` 에서 `Color(0x…)` 를 직접 쓰는 곳은 `theme.dart` 뿐
