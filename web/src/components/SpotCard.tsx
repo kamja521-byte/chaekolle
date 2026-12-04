@@ -1,4 +1,4 @@
-// 관광지 카드 한 장. 홈·탐색·내 여행에서 같이 씁니다.
+// 카드 한 장(책방 이름 · 종류 · 한 줄 소개). 홈·탐색·내 여행에서 같이 씁니다.
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Spot } from "@/lib/types";
@@ -24,17 +24,10 @@ export function SpotCard({ spot, className = "", footer }: Props) {
     <article className={`overflow-hidden rounded-card border border-line bg-surface ${className}`}>
       <Link href={`/spots/${spot.id}`} className="block">
         <SpotImage imageUrl={spot.image_url} title={spot.title} tags={spot.theme_tags} className="aspect-4/3 w-full" />
-        {/* 폰에서는 카드가 두 칸으로 좁아지므로 안쪽 여백을 줄이고, 분류 줄은 글자가 세로로 쪼개지지 않게 통째로 줄을 바꿉니다. */}
+        {/* 내 주제(책방)에 맞춰 이름 → 종류 → 한 줄 소개 순서로 보여 줍니다. 이름을 가장 먼저 읽게 하려고 맨 위에 둡니다. */}
         <div className="space-y-1.5 p-3 sm:p-4">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-            <span className="whitespace-nowrap">
-              {spot.category} <span aria-hidden="true">·</span> {spot.area}
-            </span>
-            <span className="ml-auto">
-              <IndoorBadge indoor={spot.indoor} />
-            </span>
-          </div>
           <h3 className="font-bold">{spot.title}</h3>
+          <p className="text-xs text-muted">{spot.category}</p>
           <p className="line-clamp-2 text-sm text-muted">{spot.one_liner}</p>
         </div>
       </Link>
