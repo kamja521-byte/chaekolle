@@ -642,3 +642,16 @@ emulator -avd Medium_Phone_API_37.0 -gpu host        # Android SDK 의 emulator 
 flutter devices
 flutter run -d emulator-5554 --release --dart-define-from-file=env.json   # env.json 의 API_URL = 운영 서버 주소
 ```
+
+## AI Agent 를 책방 여행 안내자로 (2026-12-04)
+
+`api/services/plan_ai.py` 의 `SYSTEM_PROMPT` 만 바꿈. 도구 이름(`search_spots`, `get_weather`)과 응답 모양(`PlanResponse`)은 그대로.
+
+| 항목 | 상태 | 확인한 방법 |
+| --- | --- | --- |
+| 역할: 제주 책방을 처음 접하는 여행자를 돕는 책방 여행 안내자 | ✅ | 프롬프트 첫 줄 확인 |
+| 하루 책방 두 곳까지 · 운전하는 날은 독서와 함께 구매 안내 | ✅ | 프롬프트 "꼭 지킬 것" 두 줄 확인 |
+| 도구로 찾은 장소만 · 지어내지 않기 | ✅ | 프롬프트 규칙 + `build_plan_from_ai` 가 도구에 안 나온 id 를 버림(기존 테스트) |
+| `pytest` | ✅ | 218 passed |
+| `POST /agent/plan` 응답 | ✅ | 가짜 DB 로 서버를 띄워 "렌터카로 1박 2일 제주 책방 여행" 요청 → 일정의 spot_id 가 모두 DB 에 있음(키가 없어 rule 방식) |
+| 실제 AI(Gemini)가 새 규칙을 지키는지 | ⏳ | 클라우드에 GEMINI_API_KEY 가 없음. 내 PC `/docs` 에서 mode 가 ai 인지, 하루 책방 2곳 이하인지 확인 필요 |
