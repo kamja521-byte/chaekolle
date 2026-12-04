@@ -216,11 +216,12 @@ class ApiClient {
 
   /// 오류 본문 `{detail: "..."}` 에서 설명을 꺼냅니다. 모양이 다르면 기본 문구.
   String _detailOf(String text, int status) {
+    // 401 은 서버가 무슨 설명을 보내든(만료, 잘못된 토큰 등) 사용자에게는 같은 안내를 보여 줍니다.
+    if (status == 401) return '로그인이 필요해요.';
     try {
       final json = jsonDecode(text);
       if (json is Map && json['detail'] is String) return json['detail'] as String;
     } catch (_) {}
-    if (status == 401) return '로그인이 필요해요.';
     if (status == 404) return '찾을 수 없어요.';
     if (status == 503) return '지금은 이 기능을 쓸 수 없어요. 잠시 후 다시 시도해 주세요.';
     return '문제가 생겼어요. (오류 $status)';

@@ -207,12 +207,20 @@ void main() {
     );
   });
 
-  test('401 은 isUnauthorized', () async {
+  test('401 은 서버 설명과 상관없이 항상 "로그인이 필요해요." 로 바꾼다', () async {
     final api = ApiClient(
       baseUrl: 'http://fake',
-      client: MockClient((req) async => jsonResponse({'detail': '로그인이 필요해요'}, 401)),
+      // 서버는 영어나 다른 문구를 보낼 수 있습니다. 화면에는 늘 같은 안내가 보여야 합니다.
+      client: MockClient((req) async => jsonResponse({'detail': 'Invalid token'}, 401)),
     );
-    await expectLater(api.getFavorites(), throwsA(isA<ApiException>().having((e) => e.isUnauthorized, 'unauthorized', true)));
+    await expectLater(
+      api.getFavorites(),
+      throwsA(
+        isA<ApiException>()
+            .having((e) => e.isUnauthorized, 'unauthorized', true)
+            .having((e) => e.message, 'message', '로그인이 필요해요.'),
+      ),
+    );
   });
 
   test('서버에 닿지 못하면 안내 문구가 담긴 ApiException', () async {

@@ -655,3 +655,12 @@ flutter run -d emulator-5554 --release --dart-define-from-file=env.json   # env.
 | `pytest` | ✅ | 218 passed |
 | `POST /agent/plan` 응답 | ✅ | 가짜 DB 로 서버를 띄워 "렌터카로 1박 2일 제주 책방 여행" 요청 → 일정의 spot_id 가 모두 DB 에 있음(키가 없어 rule 방식) |
 | 실제 AI(Gemini)가 새 규칙을 지키는지 | ⏳ | 클라우드에 GEMINI_API_KEY 가 없음. 내 PC `/docs` 에서 mode 가 ai 인지, 하루 책방 2곳 이하인지 확인 필요 |
+
+## 앱 ApiClient 토큰 · 찜 주소 · 401 문구 (2026-12-04)
+
+| 항목 | 상태 | 확인한 방법 |
+| --- | --- | --- |
+| 요청마다 `Authorization: Bearer` (로그아웃이면 안 붙임) | ✅ 코드 · ⏳ 실행 | `api_client.dart` `_send` 의 `tokenProvider`, 테스트 두 개 있음 |
+| `/me/favorites` 목록 · 한 곳 확인 · 추가 · 삭제 메서드 | ✅ 코드 · ⏳ 실행 | `docs/api.md` 와 주소 대조 |
+| 401 이면 서버 설명과 상관없이 "로그인이 필요해요." | ✅ 코드 · ⏳ 실행 | 테스트를 먼저 고친 뒤(`Invalid token` → 안내 문구) `_detailOf` 에서 401 을 맨 앞에 처리 |
+| `flutter analyze` · `flutter test` | ⏳ | 클라우드에 Flutter 가 없음. 내 PC 에서 확인 필요 |
