@@ -14,6 +14,7 @@
   --color-line: #e7e2da; /* 테두리 */
   --color-sand: #faf7f2; /* 페이지 바탕 */
   --color-surface: #ffffff; /* 카드 바탕 */
+  --color-forest: #3f7d58; /* 곶자왈 숲: 사진 없는 오름·숲 관광지의 대체 그림 */
 
   --radius-card: 16px; /* 카드 모서리 */
   --radius-pill: 999px; /* 버튼·칩·검색창: 알약 모양 */

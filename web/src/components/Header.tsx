@@ -26,7 +26,7 @@ export function Header() {
                 href={item.href}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 className={`rounded-pill px-4 py-2 font-semibold transition-colors ${
-                  isActive(item.href) ? "bg-primary text-white" : "text-ink hover:bg-sand"
+                  isActive(item.href) ? "bg-primary text-surface" : "text-ink hover:bg-sand"
                 }`}
               >
                 {item.label}

@@ -1,34 +1,33 @@
-"use client";
-
-// 테마 칩 가로 스크롤. 누른 칩을 오렌지로 칠해 "선택됨"을 보여 줍니다. 한 번 더 누르면 선택이 풀립니다.
-// 선택한 테마로 책방을 찾는 일은 서버가 생긴 뒤에 연결합니다.
-import { useState } from "react";
+// 테마 칩 가로 스크롤. 칩마다 탐색 화면 주소(/explore?theme=...)로 가는 링크입니다.
+// 선택 상태를 주소가 들고 있으므로, 새로고침하거나 주소를 공유해도 같은 칩이 칠해집니다.
+// 이미 고른 칩을 다시 누르면 테마를 풀고(검색어는 그대로) 보여 줍니다.
+import Link from "next/link";
+import { buildExploreHref } from "@/lib/explore";
 
 type Props = {
   themes: readonly string[];
+  selected?: string; // 지금 고른 테마(없으면 아무것도 칠하지 않음)
+  query?: string; // 칩을 눌러도 지금 검색어를 지키려고 받습니다
 };
 
-export function ThemeChips({ themes }: Props) {
-  const [selected, setSelected] = useState<string | null>(null);
-
+export function ThemeChips({ themes, selected, query }: Props) {
   return (
     <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
       {themes.map((theme) => {
         const isSelected = selected === theme;
         return (
-          <button
+          <Link
             key={theme}
-            type="button"
-            aria-pressed={isSelected}
-            onClick={() => setSelected(isSelected ? null : theme)}
+            href={buildExploreHref({ q: query, theme: isSelected ? undefined : theme })}
+            aria-current={isSelected ? "true" : undefined}
             className={`shrink-0 rounded-pill border px-4 py-2 text-sm font-semibold transition-colors ${
               isSelected
-                ? "border-primary bg-primary text-white"
+                ? "border-primary bg-primary text-surface"
                 : "border-line bg-surface text-ink hover:border-primary"
             }`}
           >
             {theme}
-          </button>
+          </Link>
         );
       })}
     </div>
