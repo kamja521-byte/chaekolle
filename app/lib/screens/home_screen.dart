@@ -74,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       _magazineLink(),
                       const SizedBox(height: 24),
                       Text(
-                        '지금 가기 좋은 곳',
+                        Brand.recommendTitle,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                       ),
                       const SizedBox(height: 12),
@@ -121,7 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_controller.spots.isEmpty) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
-        child: Text('아직 보여 드릴 곳이 없어요.', style: TextStyle(color: AppColors.muted)),
+        child: Text(Brand.recommendEmpty, style: TextStyle(color: AppColors.muted)),
       );
     }
     return SizedBox(

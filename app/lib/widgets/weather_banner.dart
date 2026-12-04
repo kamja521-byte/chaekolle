@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../brand.dart';
 import '../models/weather.dart';
 import '../theme.dart';
 
@@ -29,7 +30,7 @@ class WeatherBanner extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: w == null
-            ? const Text('날씨를 불러오지 못했어요. 그래도 여행지는 둘러볼 수 있어요.', style: TextStyle(color: AppColors.muted))
+            ? const Text(Brand.weatherFailed, style: TextStyle(color: AppColors.muted))
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -61,7 +62,7 @@ class WeatherBanner extends StatelessWidget {
                   ),
                   if (w.rainyToday) ...[
                     const SizedBox(height: 12),
-                    FilledButton(onPressed: onIndoor, child: const Text('실내 코스 보기')),
+                    FilledButton(onPressed: onIndoor, child: const Text(Brand.indoorCourse)),
                   ],
                 ],
               ),

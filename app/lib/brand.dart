@@ -8,6 +8,10 @@ class Brand {
   static const String loginNeedTitle = '로그인이 필요해요';
   static const String loginNeedBody = '찜하기와 일정 저장은 로그인 후에 쓸 수 있어요.\n"내 여행" 탭에서 구글로 로그인해 주세요.';
   static const String loginNotReady = '로그인 설정이 아직 없어요';
+  static const String recommendTitle = '지금 가기 좋은 곳';
+  static const String recommendEmpty = '아직 보여 드릴 곳이 없어요.';
+  static const String weatherFailed = '날씨를 불러오지 못했어요. 그래도 여행지는 둘러볼 수 있어요.';
+  static const String indoorCourse = '실내 코스 보기';
 }
 
 /// 하단 탭(넓은 화면은 왼쪽 메뉴)의 이름. 웹 brand.ts 의 NAV_ITEMS 와 같은 자리입니다.
