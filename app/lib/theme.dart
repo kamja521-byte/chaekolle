@@ -10,6 +10,11 @@ class AppColors {
   static const line = Color(0xFFE7E2DA); // 테두리
   static const sand = Color(0xFFFAF7F2); // 페이지 바탕
   static const surface = Color(0xFFFFFFFF); // 카드 바탕
+
+  // 사진이 없는 곳의 대체 그림 그라데이션(docs/design.md "대체 그림"). 바다 = 틸, 오름·숲 = 초록, 그 밖 = 오렌지·모래.
+  static const fallbackSea = [Color(0xFFCCEFEA), Color(0xFF7CC8BF)];
+  static const fallbackGreen = [Color(0xFFDDEFD2), Color(0xFF9CCB8A)];
+  static const fallbackSand = [Color(0xFFFFE4CF), Color(0xFFF3D7B5)];
 }
 
 class AppRadius {

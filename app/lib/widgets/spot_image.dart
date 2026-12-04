@@ -43,13 +43,13 @@ class FallbackArt extends StatelessWidget {
     final List<Color> colors;
     final IconData icon;
     if (tags.contains('바다')) {
-      colors = const [Color(0xFFCCEFEA), Color(0xFF7CC8BF)];
+      colors = AppColors.fallbackSea;
       icon = Icons.waves;
     } else if (tags.contains('오름') || tags.contains('숲')) {
-      colors = const [Color(0xFFDDEFD2), Color(0xFF9CCB8A)];
+      colors = AppColors.fallbackGreen;
       icon = Icons.park;
     } else {
-      colors = const [Color(0xFFFFE4CF), Color(0xFFF3D7B5)];
+      colors = AppColors.fallbackSand;
       icon = Icons.landscape;
     }
     return Container(
