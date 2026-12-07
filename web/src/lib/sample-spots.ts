@@ -63,6 +63,8 @@ export const SAMPLE_SPOTS: Spot[] = [
     one_liner: "안덕면 사계리의 그림책 책방",
     theme_tags: ["그림책"],
     indoor: true,
+    // 인스타그램 주소는 사용자가 직접 찾아 알려 준 것(2026-12-07)
+    instagram_url: "https://www.instagram.com/jeju.windybooks/",
   },
   // 출처: https://www.bookshopmap.com/map/saiseoga
   {
@@ -80,6 +82,8 @@ export const SAMPLE_SPOTS: Spot[] = [
     one_liner: "이중섭로의 북카페 겸 북스테이",
     theme_tags: ["북카페", "북스테이"],
     indoor: true,
+    // 인스타그램 주소는 사용자가 직접 찾아 알려 준 것(2026-12-07)
+    instagram_url: "https://www.instagram.com/sayiseoga/",
   },
   // 출처: https://www.bookshopmap.com/map?id=a45839bb5eb97222bc7ba28331ef3243a4ff64cd3dc56964ac31964c6cf786aa
   {
@@ -135,6 +139,8 @@ export const SAMPLE_SPOTS: Spot[] = [
     one_liner: "남원읍 위미리로 옮겨 온 책방",
     theme_tags: ["독립서점"],
     indoor: true,
+    // 인스타그램 주소는 사용자가 직접 찾아 알려 준 것(2026-12-07)
+    instagram_url: "https://www.instagram.com/booktime_jeju/",
   },
   // 출처: https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_300000000014018
   {
@@ -171,6 +177,8 @@ export const SAMPLE_SPOTS: Spot[] = [
     one_liner: "안덕면 화순리의 농촌 책방",
     theme_tags: ["독립서점"],
     indoor: true,
+    // 인스타그램 주소는 사용자가 직접 찾아 알려 준 것(2026-12-07)
+    instagram_url: "https://www.instagram.com/greenpeasbook/",
   },
   // 출처: https://flagtale.com/bookstore/1k8lbh6
   {
@@ -188,5 +196,7 @@ export const SAMPLE_SPOTS: Spot[] = [
     one_liner: "대정읍의 독립서점",
     theme_tags: ["독립서점"],
     indoor: true,
+    // 인스타그램 주소는 사용자가 직접 찾아 알려 준 것(2026-12-07)
+    instagram_url: "https://www.instagram.com/anotherpage_books/",
   },
 ];
