@@ -44,6 +44,8 @@ export const SAMPLE_SPOTS: Spot[] = [
     one_liner: "남원읍 위미리의 동네 책방",
     theme_tags: ["독립서점"],
     indoor: true,
+    // 인스타그램 주소는 사용자가 직접 찾아 알려 준 것(2026-12-07)
+    instagram_url: "https://www.instagram.com/labas.book/",
   },
   // 출처: https://www.bookshopmap.com/map?id=a7a42a6f74e8c992326f4a9b52b00972b6e0503bad6170c5f0b7026e9de10e6a
   {
