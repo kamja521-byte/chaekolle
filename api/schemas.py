@@ -366,3 +366,89 @@ class LocalGuide(BaseModel):
     drinks: list[LocalDrink]
     products: list[LocalProduct]   # 제철인 것이 앞에 옵니다
     breweries: list[Brewery]
+
+
+# ---------------------------------------------------------------- 책올레 (책방)
+
+# 인스타그램 계정 주소만 받습니다(게시물 · 다른 사이트 주소는 422). 화면의 링크가 엉뚱한 곳으로 가지 않게 합니다.
+INSTAGRAM_URL = r"^https://(www\.)?instagram\.com/[A-Za-z0-9._]{1,30}/?$"
+
+
+class Bookstore(BaseModel):
+    """책방 한 곳. 관광지(Spot)와 같은 칸에 인스타그램 주소가 더해진 모양입니다."""
+    id: int
+    title: str
+    category: str
+    area: str
+    address: str = ""
+    lat: float | None = None
+    lng: float | None = None
+    image_url: str | None = None
+    image_credit: str | None = None
+    image_source_url: str | None = None
+    overview: str = ""
+    one_liner: str = ""
+    theme_tags: list[str] = []
+    indoor: bool = True
+    instagram_url: str | None = None
+
+
+class BookstoreList(BaseModel):
+    items: list[Bookstore]
+    next_cursor: int | None = None
+    total: int | None = None
+
+
+class AdminBookstore(Bookstore):
+    hidden: bool = False
+    created_at: dt.datetime | None = None
+    updated_at: dt.datetime | None = None
+
+
+class AdminBookstorePage(BaseModel):
+    items: list[AdminBookstore]
+    next_cursor: int | None = None
+    total: int | None = None
+
+
+class BookstoreMeta(BaseModel):
+    categories: list[str]
+    areas: list[str]
+    themes: list[str]
+
+
+class BookstoreCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=60)
+    category: str
+    area: str
+    address: str = Field(default="", max_length=120)
+    one_liner: str = Field(default="", max_length=120)
+    overview: str = Field(default="", max_length=2000)
+    theme_tags: list[str] = Field(default=[], max_length=5)
+    indoor: bool = True
+    lat: float | None = Field(default=None, ge=32.5, le=34.5)    # 제주 근처만
+    lng: float | None = Field(default=None, ge=125.5, le=127.5)
+    image_url: str | None = Field(default=None, max_length=300, pattern=PHOTO_URL)
+    image_credit: str | None = Field(default=None, max_length=200)
+    image_source_url: str | None = Field(default=None, max_length=300, pattern=r"^https://")
+    instagram_url: str | None = Field(default=None, max_length=100, pattern=INSTAGRAM_URL)
+
+
+class BookstorePatch(BaseModel):
+    """보낸 칸만 고칩니다. 숨김(hidden)도 여기로 바꿉니다.
+    사진 · 출처 · 인스타그램 칸은 빈 글자("")로 보내면 지워집니다(null 로 저장)."""
+    title: str | None = Field(default=None, min_length=1, max_length=60)
+    category: str | None = None
+    area: str | None = None
+    address: str | None = Field(default=None, max_length=120)
+    one_liner: str | None = Field(default=None, max_length=120)
+    overview: str | None = Field(default=None, max_length=2000)
+    theme_tags: list[str] | None = Field(default=None, max_length=5)
+    indoor: bool | None = None
+    hidden: bool | None = None
+    lat: float | None = Field(default=None, ge=32.5, le=34.5)
+    lng: float | None = Field(default=None, ge=125.5, le=127.5)
+    image_url: str | None = Field(default=None, max_length=300, pattern=r"^$|" + PHOTO_URL)
+    image_credit: str | None = Field(default=None, max_length=200)
+    image_source_url: str | None = Field(default=None, max_length=300, pattern=r"^(https://\S+)?$")
+    instagram_url: str | None = Field(default=None, max_length=100, pattern=r"^$|" + INSTAGRAM_URL)

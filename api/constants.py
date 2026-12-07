@@ -22,3 +22,9 @@ SIDE_CATEGORIES = PLACE_CATEGORIES + FOOD_CATEGORIES
 
 # 일정의 시간대
 TIMES = ["오전", "점심", "오후", "저녁"]
+
+# ---------------------------------------------------------------- 책올레 (책방)
+# 책방 표(bookstores)에서 쓰는 선택지. 관리자 화면의 고르기 칸과 서버의 검사가 이 목록을 함께 씁니다.
+BOOKSTORE_CATEGORIES = ["독립서점", "그림책방", "북카페", "북스테이"]
+BOOKSTORE_AREAS = ["제주시", "서귀포시"]
+BOOKSTORE_THEMES = ["독립서점", "그림책", "북카페", "북스테이"]

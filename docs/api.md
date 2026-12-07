@@ -115,6 +115,14 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | POST | `/admin/spots` | 관리자 | 여행지 추가 |
 | PATCH | `/admin/spots/{id}` | 관리자 | 여행지 수정 · 숨김 |
 | GET | `/admin/ai-usage` | 관리자 | 전체 AI 사용량(날짜별 · 사용자별) |
+| GET | `/bookstores/meta` | - | 책올레 책방 선택지(분류 · 지역 · 테마) |
+| GET | `/bookstores` | - | 책올레 책방 목록(검색 · 필터, 숨긴 곳 제외) |
+| GET | `/bookstores/{id}` | - | 책방 한 곳 (없거나 숨겼으면 404) |
+| GET | `/admin/bookstores` | 관리자 | 책방 목록(숨긴 곳 포함, 검색 · 필터) |
+| GET | `/admin/bookstores/{id}` | 관리자 | 책방 한 곳(숨긴 곳 포함) |
+| POST | `/admin/bookstores` | 관리자 | 책방 추가 |
+| PATCH | `/admin/bookstores/{id}` | 관리자 | 책방 수정 · 숨김 |
+| DELETE | `/admin/bookstores/{id}` | 관리자 | 숨긴 책방 완전히 삭제 |
 | GET | `/topics` | - | 기업 주제 세 가지와 샘플 기능 이름 |
 | GET | `/topics/coast` | - | 해안 명소 · 포구를 섬을 한 바퀴 도는 순서로 (트윈쉽스 · 관광) |
 | GET | `/topics/global` | - | 외국인용 제주 소개 — `lang` = `en` · `ja` · `zh` (함께공 · 외국인) |
@@ -286,7 +294,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 
 ## 관리자 주소
 
-서버 환경변수 `ADMIN_EMAILS` 에 적힌 이메일로 로그인한 사람만 쓸 수 있습니다. 토큰이 없으면 `401`, 로그인은 했지만 관리자가 아니면 `403` 입니다. 지우는 주소는 없습니다 — 사용자는 정지하고 여행지는 숨깁니다(둘 다 되돌릴 수 있음).
+서버 환경변수 `ADMIN_EMAILS` 에 적힌 이메일로 로그인한 사람만 쓸 수 있습니다. 토큰이 없으면 `401`, 로그인은 했지만 관리자가 아니면 `403` 입니다. 지우는 주소는 없습니다 — 사용자는 정지하고 여행지는 숨깁니다(둘 다 되돌릴 수 있음). (책올레 책방은 숨긴 뒤에만 지울 수 있습니다 → 아래 "책올레 책방")
 
 ### 사용자
 
@@ -310,6 +318,55 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 - `POST /admin/spots` → `201` AdminSpot. 필수는 `title`(1~60자), `category`, `area`. 선택은 `address`, `one_liner`, `overview`, `theme_tags`(5개까지), `indoor`, `lat`, `lng`, `image_url`(`https://` 로 시작하거나 서버 사진 폴더의 `/photos/파일.jpg`), `image_credit`(200자까지, 저작자 · 라이선스), `image_source_url`(`https://`).
 - `PATCH /admin/spots/{id}` → 고친 뒤의 AdminSpot. 보낸 칸만 고칩니다. 숨기려면 `{ "hidden": true }`, 다시 보이려면 `{ "hidden": false }`. 사진도 `image_url` · `image_credit` · `image_source_url` 로 바꿉니다(받는 모양은 추가와 같음, 엉뚱한 주소는 `422`). 출처 두 칸(`image_credit` · `image_source_url`)은 빈 글자 `""` 로 보내면 지워집니다 — 사진을 바꿀 때 옛 사진의 출처가 남지 않게 하려는 것입니다. 없는 번호면 `404`, 보낸 칸이 없으면 `400`.
 - `category` · `area` · `theme_tags` 는 `/meta` 의 선택지 안에서만 받습니다. 밖의 값이면 `422`.
+
+## 책올레 책방 (2026-12-07 추가)
+
+책올레 웹(`web/`)이 쓰는 책방 주소입니다. 관광지(`/spots`)와 다른 표(`bookstores`, `supabase/migrations/005_bookstores.sql`)에 있습니다.
+처음 10곳은 `api/data/bookstores.json` 에 있고, `python -m tools.seed_bookstores --token <관리자 토큰>` 으로 넣습니다(이미 있으면 넣지 않음).
+
+### Bookstore (책방)
+
+Spot 과 같은 칸에 `instagram_url`(책방 인스타그램 계정 주소, 없으면 `null`)이 더해진 모양입니다. `indoor` 의 기본값은 `true` 입니다.
+
+```json
+{
+  "id": 5,
+  "title": "만춘서점",
+  "category": "독립서점",
+  "area": "제주시",
+  "address": "제주특별자치도 제주시 조천읍 함덕로 9",
+  "lat": null,
+  "lng": null,
+  "image_url": "http://localhost:8000/photos/bookstores/manchun.webp",
+  "image_credit": "직접 촬영",
+  "image_source_url": null,
+  "overview": "긴 소개 글",
+  "one_liner": "함덕의 하얀 1호점과 붉은 벽돌 2호점",
+  "theme_tags": ["독립서점"],
+  "indoor": true,
+  "instagram_url": "https://www.instagram.com/manchunbooks/"
+}
+```
+
+- `category`: 독립서점 · 그림책방 · 북카페 · 북스테이 / `area`: 제주시 · 서귀포시 / `theme_tags`: 독립서점 · 그림책 · 북카페 · 북스테이 (`GET /bookstores/meta`, 값은 `api/constants.py`)
+- 사진 주소 규칙은 Spot 과 같습니다(서버 사진은 `/photos/bookstores/파일.webp` 앞에 서버 주소가 붙어 옴).
+
+### 누구나
+
+- `GET /bookstores?q=&area=&category=&theme=&size=20&cursor=` → `{ "items": [Bookstore, ...], "next_cursor": null, "total": 10 }`. 숨긴 책방은 빠집니다. `q` 는 이름 · 한 줄 소개 · 주소 중 하나에 들어 있으면 찾습니다(예: `q=종달` → 종달리의 책방). 커서 약속은 위 "목록을 나눠 받기"와 같습니다.
+- `GET /bookstores/{id}` → Bookstore. 없거나 숨긴 책방이면 `404`.
+
+### 관리자 (`/admin/bookstores`)
+
+권한 규칙은 위 "관리자 주소"와 같습니다(토큰 없으면 `401`, 관리자가 아니면 `403`).
+
+- `GET /admin/bookstores?q=&area=&category=&hidden=&size=20&cursor=` → `{ "items": [AdminBookstore, ...], "next_cursor": null, "total": 10 }`. 숨긴 책방도 옵니다. `hidden=true` 면 숨긴 것만, `false` 면 보이는 것만.
+- AdminBookstore 는 Bookstore 에 `hidden`, `created_at`, `updated_at` 이 더해진 모양입니다.
+- `GET /admin/bookstores/{id}` → AdminBookstore (숨긴 책방도). 없으면 `404`.
+- `POST /admin/bookstores` → `201` AdminBookstore. 필수는 `title`(1~60자), `category`, `area`. 선택은 `address`(120자), `one_liner`(120자), `overview`(2000자), `theme_tags`(5개까지, 같은 테마는 한 번만 저장), `indoor`, `lat`, `lng`, `image_url`(`https://` 또는 `/photos/...`), `image_credit`(200자), `image_source_url`(`https://`), `instagram_url`(`https://www.instagram.com/계정/` 모양만).
+- `PATCH /admin/bookstores/{id}` → 고친 뒤의 AdminBookstore. 보낸 칸만 고칩니다. 숨기기 `{ "hidden": true }`, 다시 보이기 `{ "hidden": false }`. `image_url` · `image_credit` · `image_source_url` · `instagram_url` 은 빈 글자 `""` 로 보내면 지워집니다. 이름 · 분류처럼 꼭 있어야 하는 칸에 `null` 을 보내면 `422`, 보낸 칸이 없으면 `400`, 없는 번호면 `404`.
+- `DELETE /admin/bookstores/{id}` → `204`. **숨긴 책방만** 지울 수 있습니다(보이는 책방이면 `409`). 실수 한 번에 사라지지 않게 "숨기기 → 삭제" 두 단계로 둡니다. 없으면 `404`.
+- `category` · `area` · `theme_tags` 가 선택지 밖이거나 주소 모양이 틀리면 `422`.
 
 ## 기업 주제 (2026-11-28 추가)
 

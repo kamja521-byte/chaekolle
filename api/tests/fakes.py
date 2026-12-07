@@ -8,6 +8,7 @@ from constants import SIDE_CATEGORIES
 from transform import to_spot_row
 
 SAMPLE = Path(__file__).parent.parent / "data" / "sample_spots.json"
+BOOKSTORES = Path(__file__).parent.parent / "data" / "bookstores.json"
 
 
 class FakeRepo:
@@ -23,6 +24,57 @@ class FakeRepo:
         self._trip_id = 0
         self.profiles: list[dict] = []       # {"no", "id", "email", "suspended", "created_at"}
         self.ai_usage: list[dict] = []       # ai_usage 표의 줄
+        now = datetime(2026, 12, 7, tzinfo=timezone.utc).isoformat()
+        self.bookstores = [
+            {"id": index, "hidden": False, "lat": None, "lng": None, "created_at": now, "updated_at": now, **row}
+            for index, row in enumerate(json.loads(BOOKSTORES.read_text(encoding="utf-8")), start=1)
+        ]
+
+    # ---------- 책올레 책방 ----------
+    def list_bookstores(self, q=None, area=None, category=None, theme=None,
+                        after_id=None, size=20, include_hidden=False, hidden=None):
+        items = self.bookstores
+        if q:
+            items = [b for b in items if q in b["title"] or q in b["one_liner"] or q in b["address"]]
+        if area:
+            items = [b for b in items if b["area"] == area]
+        if category:
+            items = [b for b in items if b["category"] == category]
+        if theme:
+            items = [b for b in items if theme in b["theme_tags"]]
+        if not include_hidden:
+            items = [b for b in items if not b["hidden"]]
+        elif hidden is not None:
+            items = [b for b in items if b["hidden"] == hidden]
+        if after_id is None:
+            return items[:size], len(items)
+        return [b for b in items if b["id"] > after_id][:size], None
+
+    def get_bookstore(self, bookstore_id, include_hidden=False):
+        return next((b for b in self.bookstores
+                     if b["id"] == bookstore_id and (include_hidden or not b["hidden"])), None)
+
+    def add_bookstore(self, row):
+        now = datetime.now(timezone.utc).isoformat()
+        new_id = max((b["id"] for b in self.bookstores), default=0) + 1
+        row = {"id": new_id, "hidden": False, "created_at": now, "updated_at": now, **row}
+        self.bookstores.append(row)
+        return row
+
+    def update_bookstore(self, bookstore_id, changes):
+        row = self.get_bookstore(bookstore_id, include_hidden=True)
+        if row is None:
+            return None
+        row.update(changes, updated_at=datetime.now(timezone.utc).isoformat())
+        return row
+
+    def delete_bookstore(self, bookstore_id):
+        before = len(self.bookstores)
+        self.bookstores = [b for b in self.bookstores if b["id"] != bookstore_id]
+        return len(self.bookstores) < before
+
+    def count_bookstores(self):
+        return len(self.bookstores)
 
     # ---------- 관광지 ----------
     def list_spots(self, q=None, theme=None, area=None, category=None, indoor=None,

@@ -12,6 +12,9 @@
   list_favorites(user_id, before_id, size) → [(찜 번호, 관광지)] / has_favorite / add_favorite / remove_favorite
   list_trips(user_id, before_id, size) / add_trip(user_id, title, itinerary) / delete_trip(user_id, trip_id) → 지웠으면 True
   is_suspended(user_id) / list_users(q, before_no, size) / set_suspended(user_id, suspended)
+  list_bookstores(q, area, category, theme, after_id, size, include_hidden, hidden) → (목록, 전체 개수 또는 None)
+  get_bookstore(bookstore_id, include_hidden) / add_bookstore(row) / update_bookstore(bookstore_id, changes) → 한 줄 또는 None
+  delete_bookstore(bookstore_id) → 지웠으면 True / count_bookstores() → 개수
 
 목록은 모두 커서 방식입니다: "마지막으로 받은 줄의 번호"를 주면 그다음 묶음을 돌려줍니다.
 """
@@ -217,6 +220,54 @@ class SupabaseRepo:
             return {}
         rows = self.db.table("profiles").select("id,email").in_("id", user_ids).execute().data
         return {row["id"]: row["email"] for row in rows}
+
+    # ---------- 책올레 책방 ----------
+    def list_bookstores(self, q=None, area=None, category=None, theme=None,
+                        after_id=None, size=20, include_hidden=False, hidden=None):
+        """조건에 맞는 책방을 번호 작은 순으로. → (목록, 전체 개수). 커서 방식은 list_spots 와 같습니다."""
+        first = after_id is None
+        query = self.db.table("bookstores").select("*", count="exact" if first else None)
+        word = clean_search_word(q) if q else ""
+        if word:
+            # 이름 · 한 줄 소개 · 주소(동네 이름) 중 하나에 검색어가 들어 있는 것
+            query = query.or_(f"title.ilike.*{word}*,one_liner.ilike.*{word}*,address.ilike.*{word}*")
+        if area:
+            query = query.eq("area", area)
+        if category:
+            query = query.eq("category", category)
+        if theme:
+            query = query.contains("theme_tags", [theme])
+        if not include_hidden:
+            query = query.eq("hidden", False)   # 관리자 화면이 아니면 숨긴 책방은 빼고
+        elif hidden is not None:
+            query = query.eq("hidden", hidden)
+        if not first:
+            query = query.gt("id", after_id)
+        result = query.order("id").limit(size).execute()
+        return result.data, (result.count or 0) if first else None
+
+    def get_bookstore(self, bookstore_id: int, include_hidden=False):
+        query = self.db.table("bookstores").select("*").eq("id", bookstore_id)
+        if not include_hidden:
+            query = query.eq("hidden", False)
+        result = query.limit(1).execute()
+        return result.data[0] if result.data else None
+
+    def add_bookstore(self, row: dict):
+        return self.db.table("bookstores").insert(row).execute().data[0]
+
+    def update_bookstore(self, bookstore_id: int, changes: dict):
+        """고친 뒤의 한 줄. 없는 번호면 None."""
+        result = self.db.table("bookstores").update(changes).eq("id", bookstore_id).execute()
+        return result.data[0] if result.data else None
+
+    def delete_bookstore(self, bookstore_id: int) -> bool:
+        result = self.db.table("bookstores").delete().eq("id", bookstore_id).execute()
+        return bool(result.data)
+
+    def count_bookstores(self) -> int:
+        result = self.db.table("bookstores").select("id", count="exact").limit(1).execute()
+        return result.count or 0
 
 
 def get_repo() -> SupabaseRepo:
