@@ -8,7 +8,7 @@ import { SpotImage } from "@/components/SpotImage";
 import { BRAND } from "@/lib/brand";
 import { buildExploreHref } from "@/lib/explore";
 import { SAMPLE_SPOTS } from "@/lib/sample-spots";
-import { mapSearchUrl, photoCredit } from "@/lib/photo";
+import { instagramUrl, mapSearchUrl, photoCredit } from "@/lib/photo";
 import { findSpotById } from "@/lib/spots";
 import type { Spot } from "@/lib/types";
 
@@ -24,7 +24,9 @@ export function generateStaticParams() {
 export default function SpotPage({ params }: { params: Params }) {
   return (
     // 주소의 번호는 요청이 와야 알 수 있어서, 탐색 화면처럼 Suspense 로 감쌉니다.
-    <Suspense fallback={<p className="text-sm text-muted">{BRAND.spotLoading}</p>}>
+    <Suspense
+      fallback={<p className="text-sm text-muted">{BRAND.spotLoading}</p>}
+    >
       <SpotLoader params={params} />
     </Suspense>
   );
@@ -39,6 +41,7 @@ async function SpotLoader({ params }: { params: Params }) {
 
 function SpotDetail({ spot }: { spot: Spot }) {
   const credit = photoCredit(spot);
+  const instagram = instagramUrl(spot);
   return (
     <article className="space-y-6">
       <figure className="space-y-1">
@@ -108,16 +111,30 @@ function SpotDetail({ spot }: { spot: Spot }) {
 
       <section className="space-y-2">
         <h2 className="text-lg font-bold">{BRAND.spotAddressTitle}</h2>
-        <p className={spot.address ? "" : "text-muted"}>{spot.address || BRAND.spotAddressEmpty}</p>
-        {/* 허락받은 사진이 없어, 실제 사진과 위치는 지도 서비스에서 보도록 새 탭으로 엽니다. */}
-        <a
-          href={mapSearchUrl(spot)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-block text-sm font-semibold text-secondary underline-offset-4 hover:underline"
-        >
-          {BRAND.spotMapLink}
-        </a>
+        <p className={spot.address ? "" : "text-muted"}>
+          {spot.address || BRAND.spotAddressEmpty}
+        </p>
+        {/* 허락받은 사진이 없어, 실제 사진과 위치는 지도 · 인스타그램에서 보도록 새 탭으로 엽니다. */}
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          <a
+            href={mapSearchUrl(spot)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block text-sm font-semibold text-secondary underline-offset-4 hover:underline"
+          >
+            {BRAND.spotMapLink}
+          </a>
+          {instagram && (
+            <a
+              href={instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block text-sm font-semibold text-secondary underline-offset-4 hover:underline"
+            >
+              {BRAND.spotInstagramLink}
+            </a>
+          )}
+        </div>
       </section>
     </article>
   );
@@ -129,7 +146,10 @@ function SpotNotFound() {
     <div className="space-y-3 rounded-card border border-line bg-surface p-8 text-center">
       <h1 className="text-2xl font-extrabold">{BRAND.spotNotFoundTitle}</h1>
       <p className="text-muted">{BRAND.spotNotFoundBody}</p>
-      <Link href="/explore" className="inline-block font-semibold text-secondary underline-offset-4 hover:underline">
+      <Link
+        href="/explore"
+        className="inline-block font-semibold text-secondary underline-offset-4 hover:underline"
+      >
         {BRAND.spotNotFoundLink}
       </Link>
     </div>

@@ -17,3 +17,10 @@ export function mapSearchUrl(spot: Pick<Spot, "title" | "area">): string {
   const query = `${spot.area} ${spot.title}`.trim();
   return `https://map.naver.com/p/search/${encodeURIComponent(query)}`;
 }
+
+// 책방이 직접 올린 사진은 그 책방 인스타그램에서 보게 링크만 겁니다(사진을 가져오지 않음).
+// 데이터에 다른 사이트 주소가 잘못 들어가도 내보내지 않게, instagram.com 주소만 씁니다.
+export function instagramUrl(spot: Pick<Spot, "instagram_url">): string | null {
+  const url = spot.instagram_url ?? "";
+  return /^https:\/\/(www\.)?instagram\.com\/[^/?#]+/i.test(url) ? url : null;
+}

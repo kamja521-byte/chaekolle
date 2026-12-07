@@ -15,4 +15,5 @@ export type Spot = {
   one_liner: string;
   theme_tags: string[];
   indoor: boolean;
+  instagram_url?: string | null; // 책방 인스타그램 계정. 웹 임시 데이터에만 있음(서버 Spot 에는 아직 없음)
 };

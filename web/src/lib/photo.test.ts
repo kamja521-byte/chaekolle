@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapSearchUrl, photoCredit } from "./photo";
+import { instagramUrl, mapSearchUrl, photoCredit } from "./photo";
 import { makeSpot } from "./testSpots";
 
 describe("photoCredit", () => {
@@ -40,5 +40,19 @@ describe("mapSearchUrl", () => {
     expect(url).not.toContain(" ");
     expect(url).not.toContain("#");
     expect(decodeURIComponent(url.split("/search/")[1])).toBe("제주시 책방 소리소문 #2/3");
+  });
+});
+
+describe("instagramUrl", () => {
+  it("인스타그램 주소면 그대로 돌려줍니다", () => {
+    const url = "https://www.instagram.com/sorisomoonbooks/";
+    expect(instagramUrl(makeSpot(1, { instagram_url: url }))).toBe(url);
+  });
+
+  it("없거나 인스타그램이 아닌 주소면 null — 엉뚱한 사이트로 보내지 않습니다", () => {
+    expect(instagramUrl(makeSpot(1, {}))).toBeNull();
+    expect(instagramUrl(makeSpot(1, { instagram_url: null }))).toBeNull();
+    expect(instagramUrl(makeSpot(1, { instagram_url: "https://evil.example/instagram.com/" }))).toBeNull();
+    expect(instagramUrl(makeSpot(1, { instagram_url: "javascript:alert(1)" }))).toBeNull();
   });
 });

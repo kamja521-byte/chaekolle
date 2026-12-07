@@ -144,6 +144,8 @@ export const SAMPLE_SPOTS: Spot[] = [
     one_liner: "한경면 저지리의 방이 나뉜 책방",
     theme_tags: ["독립서점"],
     indoor: true,
+    // 인스타그램 주소는 사용자가 직접 찾아 알려 준 것(2026-12-07)
+    instagram_url: "https://www.instagram.com/sorisomoonbooks/",
   },
   // 출처: https://www.bookshopmap.com/map?taste_tag=community
   {
