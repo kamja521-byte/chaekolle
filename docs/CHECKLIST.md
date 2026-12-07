@@ -42,6 +42,8 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 
 테마 이름 맞추기(2026-12-07): `search_spots` 도구 설명의 테마 예시와 `plan_rule.py` 의 `COMPANION_THEMES` 를 새 `THEMES` 이름으로. `tests/test_theme_names.py` 2건(먼저 실패 확인) → pytest 226건 통과. 남은 옛 이름(동작 오류는 없음, 아직 안 고침): `plan_rule.py` 의 `allow_shopping=(theme == "시장")` 은 "시장" 테마가 없어져 늘 거짓 — 쓰이지 않는 예외. `transform.py` `CORRECTIONS` 의 흑돼지거리 `remove_tags: ["시장"]` 도 없는 테마라 아무 일도 하지 않음. ⏳ 실제 동행별 일정은 책방 데이터가 없어 눈으로 확인하지 못함.
 
+발표 자료 다섯 장(2026-12-07): `docs/make_slides.py`(python-pptx) → `docs/presentation.pptx`. 글은 README · brand.ts · 서버 코드에서만 옮기고, 저장소에 없는 불편 · 근거 · Vercel 웹 주소 · 배운 점 · 발표자는 "○○". 파일 검사(스키마 · 관계) 통과, LibreOffice 로 열어 다섯 장을 그림으로 확인. ⏳ 실제 파워포인트로 열기 — 작업 공간에 파워포인트가 없음.
+
 응답 시간(로컬): DB 조회 5~7ms, 찜·일정 190~280ms(로그인 확인 왕복 포함), 날씨 첫 호출 2.3초(이후 10분 캐시), AI 일정 1일 8.6초 · 2~3일 14~21초.
 
 ## 웹 화면 (Next.js)
