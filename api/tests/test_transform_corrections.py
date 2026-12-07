@@ -22,6 +22,11 @@ def test_park_with_a_cave_is_outdoor():
     assert row_of("제주돌문화공원")["indoor"] is False
 
 
+def test_garden_with_a_small_hall_is_outdoor():
+    """스누피가든은 소개 글의 "실내 전시관" 때문에 실내로 잡혔지만, 대부분 야외 정원입니다."""
+    assert row_of("스누피가든")["indoor"] is False
+
+
 def test_real_indoor_places_stay_indoor():
     assert row_of("만장굴")["indoor"] is True
     assert row_of("아쿠아플라넷 제주")["indoor"] is True
