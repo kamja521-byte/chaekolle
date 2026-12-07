@@ -47,11 +47,13 @@ def test_more_particles_are_removed():
 
 # ---------------------------------------------------------------- 시장
 
-def test_market_theme_brings_a_market():
-    """시장은 분류가 쇼핑이라 관광지 칸에서 빠지고 있었습니다. 시장을 말했을 때는 넣어야 합니다."""
-    plan = planner.plan_trip(request(message="시장 구경하고 싶어요", days=1), FakeRepo(), make_weather(False))
-    titles = [i["title"] for i in plan["itinerary"][0]["items"]]
-    assert any("시장" in t for t in titles), titles
+def test_market_is_no_longer_a_theme():
+    """책길로 바꾸며 "시장" 테마가 없어졌습니다. 시장(쇼핑 분류)은 이제 말해도 관광지 칸에 넣지 않습니다.
+    services/plan_rule.py 의 시장 예외(allow_shopping)는 더 이상 쓰이지 않으니, 그 파일을 고칠 때 함께 정리합니다."""
+    repo = FakeRepo()
+    plan = planner.plan_trip(request(message="시장 구경하고 싶어요", days=1), repo, make_weather(False))
+    sights = [repo.get_spot(i["spot_id"]) for i in plan["itinerary"][0]["items"] if i["time"] != "점심"]
+    assert all(s["category"] != "쇼핑" for s in sights)
 
 
 def test_shopping_is_still_excluded_without_market_theme():

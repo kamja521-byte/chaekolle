@@ -196,7 +196,7 @@ def test_admin_adds_and_edits_spot(client, login):
     login(ADMIN)
     created = client.post(
         "/admin/spots",
-        json={"title": "새로 생긴 전망대", "category": "관광지", "area": "서부", "theme_tags": ["바다", "사진"], "one_liner": "노을이 좋은 곳"},
+        json={"title": "새로 생긴 전망대", "category": "관광지", "area": "서부", "theme_tags": ["바다", "북카페"], "one_liner": "노을이 좋은 곳"},
     )
     assert created.status_code == 201
     spot = created.json()

@@ -31,7 +31,6 @@ def test_hill_that_only_overlooks_the_sea_has_no_sea_tag():
     for title in ("새별오름", "금오름", "산방산"):
         tags = row_of(title)["theme_tags"]
         assert "바다" not in tags, title
-        assert "오름" in tags, title  # 다른 태그는 그대로
 
 
 def test_real_seaside_places_keep_the_sea_tag():
@@ -39,9 +38,10 @@ def test_real_seaside_places_keep_the_sea_tag():
     assert "바다" in row_of("정방폭포")["theme_tags"]  # 바다로 떨어지는 폭포
 
 
-def test_food_street_near_a_market_is_not_a_market():
-    assert "시장" not in row_of("흑돼지거리")["theme_tags"]
-    assert "시장" in row_of("동문재래시장")["theme_tags"]
+def test_correction_for_a_removed_theme_is_harmless():
+    """"시장" 테마는 없어졌지만 표의 흑돼지거리 줄(remove_tags: 시장)이 남아 있어도 문제없이 지나갑니다."""
+    assert row_of("흑돼지거리")["theme_tags"] == []
+    assert "시장" not in row_of("동문재래시장")["theme_tags"]
 
 
 def test_apply_corrections_adds_and_removes():

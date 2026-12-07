@@ -41,9 +41,21 @@ def test_html_tags_are_removed_from_overview():
 
 
 def test_theme_tags_come_from_title_and_overview():
-    tags = to_spot_row(RAW)["theme_tags"]
-    assert "폭포" in tags
-    assert "바다" in tags
+    assert to_spot_row(RAW)["theme_tags"] == ["바다"]  # 정방폭포: "폭포"는 이제 테마가 아님
+    bookstore = to_spot_row({**RAW, "contenttypeid": "38", "title": "소심한책방", "overview": "종달리의 작은 독립서점이다."})
+    assert bookstore["theme_tags"] == ["동네책방"]
+    reading = to_spot_row({**RAW, "contenttypeid": "14", "title": "그림책 북카페", "overview": "책과 커피, 동화책이 있는 곳."})
+    assert reading["theme_tags"] == ["북카페", "그림책"]
+
+
+def test_words_that_only_look_like_books_do_not_tag():
+    """"산책"의 책, 미술 "작가", 어린이 · 가족 시설은 책방 테마가 아닙니다."""
+    def tags(title, overview):
+        return to_spot_row({**RAW, "title": title, "overview": overview})["theme_tags"]
+
+    assert tags("숲길 산책로", "천천히 산책하기 좋다.") == []
+    assert tags("어느 미술관", "제주 작가의 그림을 전시한다.") == []
+    assert tags("어린이 체험관", "가족과 아이가 함께 노는 곳이다.") == []
 
 
 def test_museum_type_is_indoor():

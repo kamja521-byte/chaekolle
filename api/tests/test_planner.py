@@ -48,9 +48,9 @@ def test_rule_plan_uses_indoor_on_rainy_day():
 
 def test_rule_plan_follows_theme_in_message():
     repo = FakeRepo()
-    plan = planner.plan_trip(request(message="폭포 위주로 보고 싶어요", days=1), repo, make_weather(False))
+    plan = planner.plan_trip(request(message="바다 위주로 보고 싶어요", days=1), repo, make_weather(False))
     tags = [repo.get_spot(i)["theme_tags"] for i in all_spot_ids(plan)]
-    assert any("폭포" in t for t in tags)
+    assert any("바다" in t for t in tags)
 
 
 def test_rule_plan_includes_mentioned_spot():
