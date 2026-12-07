@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/models/itinerary.dart';
 import 'package:jeju_hanbakwi/models/spot.dart';
 import 'package:jeju_hanbakwi/models/topic.dart';
@@ -168,5 +169,21 @@ class PlanApi extends FakeApi {
     saveCalls.add(title);
     if (failSave) throw const ApiException('로그인이 필요해요.', statusCode: 401);
     return Trip(id: 1, title: title, itinerary: itinerary, createdAt: '');
+  }
+}
+
+/// 로그인 상태를 테스트에서 마음대로 바꾸는 가짜.
+class FakeAuth extends AuthService {
+  FakeAuth({bool loggedIn = false})
+      : _in = loggedIn,
+        super.disabled();
+  bool _in;
+
+  @override
+  bool get loggedIn => _in;
+
+  void setLoggedIn(bool value) {
+    _in = value;
+    notifyListeners();
   }
 }

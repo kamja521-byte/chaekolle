@@ -2,28 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
-import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/auth/favorites_store.dart';
 import 'package:jeju_hanbakwi/models/cursor_page.dart';
 import 'package:jeju_hanbakwi/models/spot.dart';
 
 import 'support.dart';
-
-/// 로그인 상태를 테스트에서 마음대로 바꾸는 가짜.
-class FakeAuth extends AuthService {
-  FakeAuth({bool loggedIn = false})
-      : _in = loggedIn,
-        super.disabled();
-  bool _in;
-
-  @override
-  bool get loggedIn => _in;
-
-  void setLoggedIn(bool value) {
-    _in = value;
-    notifyListeners();
-  }
-}
 
 /// 찜 요청의 응답 시점을 Completer 로 조절하는 가짜 API.
 class FavApi extends FakeApi {
