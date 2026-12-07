@@ -95,6 +95,8 @@ export const SAMPLE_SPOTS: Spot[] = [
     one_liner: "함덕의 하얀 1호점과 붉은 벽돌 2호점",
     theme_tags: ["독립서점"],
     indoor: true,
+    // 인스타그램 주소는 사용자가 직접 찾아 알려 준 것(2026-12-07)
+    instagram_url: "https://www.instagram.com/manchunbooks/",
   },
   // 출처: https://www.bookshopmap.com/map/bookshop_margo
   {
