@@ -17,11 +17,17 @@ import { withLocation, type MapSpot, type MaybeLocated } from "@/lib/mapSpots";
 const PAPER = 0xf1e4c6; // 오래된 지도 종이 색(낮의 배경)
 const NIGHT = 0x131d36; // 밤하늘 색(밤의 배경)
 const SKY_ICONS = { auto: Clock, day: Sun, night: Moon };
-const PIN = 0xf26b1d; // 감귤 오렌지(핀)
+
+/** 핀 색. 평면 · 3D 지도의 핀(.jeju-pin)과 같은 브랜드 색을 globals.css 의 --color-primary 에서 읽습니다.
+ *  (색 값을 여기에 따로 적으면 브랜드 색을 바꿀 때 이 지도만 옛 색으로 남습니다) */
+function pinColor(): THREE.Color {
+  const value = getComputedStyle(document.documentElement).getPropertyValue("--color-primary").trim();
+  return value ? new THREE.Color(value) : new THREE.Color();
+}
 
 /** 핀 하나: 뒤집은 원뿔 위에 공. 눌렀을 때 어느 곳인지 알 수 있게 spot 을 달아 둡니다. */
-function makePin(spot: MapSpot): THREE.Group {
-  const paint = new THREE.MeshStandardMaterial({ color: PIN, roughness: 0.5 });
+function makePin(spot: MapSpot, color: THREE.Color): THREE.Group {
+  const paint = new THREE.MeshStandardMaterial({ color, roughness: 0.5 });
   const tip = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.2, 10), paint);
   tip.rotation.x = Math.PI; // 뾰족한 쪽이 아래로
   tip.position.y = 0.1;
@@ -130,11 +136,12 @@ export default function SpotMapFantasy({ spots: all, className = "", linkToDetai
       });
       // 핀 세우기: 위에서 아래로 선을 쏘아 그 자리의 땅 높이를 찾습니다.
       const down = new THREE.Raycaster();
+      const color = pinColor();
       for (const spot of spots) {
         const { x, z } = lngLatToModel(spot.lng, spot.lat);
         down.set(new THREE.Vector3(x, 10, z), new THREE.Vector3(0, -1, 0));
         const ground = terrain ? down.intersectObject(terrain, true)[0]?.point.y : undefined;
-        const pin = makePin(spot);
+        const pin = makePin(spot, color);
         pin.position.set(x, ground ?? 0.04, z);
         pins.add(pin);
       }
