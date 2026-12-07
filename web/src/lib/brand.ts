@@ -19,6 +19,7 @@ export const BRAND = {
   spotOverviewTitle: "소개",
   spotAddressTitle: "주소",
   spotAddressEmpty: "주소 정보가 아직 없어요.",
+  photoCreditPrefix: "사진:",
   spotNotFoundTitle: "찾을 수 없어요",
   spotNotFoundBody: "주소의 번호가 맞는지 확인하거나, 탐색 화면에서 다시 찾아보세요.",
   spotNotFoundLink: "탐색 화면으로 가기",

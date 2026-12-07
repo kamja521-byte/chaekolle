@@ -8,6 +8,7 @@ import { SpotImage } from "@/components/SpotImage";
 import { BRAND } from "@/lib/brand";
 import { buildExploreHref } from "@/lib/explore";
 import { SAMPLE_SPOTS } from "@/lib/sample-spots";
+import { photoCredit } from "@/lib/photo";
 import { findSpotById } from "@/lib/spots";
 import type { Spot } from "@/lib/types";
 
@@ -37,6 +38,7 @@ async function SpotLoader({ params }: { params: Params }) {
 }
 
 function SpotDetail({ spot }: { spot: Spot }) {
+  const credit = photoCredit(spot);
   return (
     <article className="space-y-6">
       <figure className="space-y-1">
@@ -47,9 +49,23 @@ function SpotDetail({ spot }: { spot: Spot }) {
           tags={spot.theme_tags}
           className="aspect-4/3 w-full rounded-card md:aspect-video"
         />
-        {/* 남의 사진은 출처를 밝혀야 해서, 사진이 있을 때만 출처를 작게 적습니다. */}
-        {spot.image_url && spot.image_credit && (
-          <figcaption className="text-right text-xs text-muted">사진: {spot.image_credit}</figcaption>
+        {/* 남의 사진은 출처를 밝혀야 해서, 사진이 있을 때만 출처를 작게 적고 원본이 있으면 새 탭 링크로 엽니다. */}
+        {credit && (
+          <figcaption className="text-right text-xs text-muted">
+            {BRAND.photoCreditPrefix}{" "}
+            {credit.href ? (
+              <a
+                href={credit.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 hover:text-ink"
+              >
+                {credit.text}
+              </a>
+            ) : (
+              credit.text
+            )}
+          </figcaption>
         )}
       </figure>
 
