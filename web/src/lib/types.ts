@@ -15,5 +15,39 @@ export type Spot = {
   one_liner: string;
   theme_tags: string[];
   indoor: boolean;
-  instagram_url?: string | null; // 책방 인스타그램 계정. 웹 임시 데이터에만 있음(서버 Spot 에는 아직 없음)
+  instagram_url?: string | null; // 책방 인스타그램 계정 (서버 Bookstore 의 instagram_url)
 };
+// ---------------------------------------------------------------- 서버 응답 모양 (docs/api.md "책올레 책방")
+
+/** 커서로 나눠 받는 목록 한 묶음. next_cursor 가 null 이면 끝입니다. */
+export type CursorPage<T> = { items: T[]; next_cursor: number | null };
+
+/** 관리자 목록의 한 줄: 책방에 숨김 여부와 만든 · 고친 시각이 더해집니다. */
+export type AdminBookstore = Spot & { hidden: boolean; created_at: string | null; updated_at: string | null };
+
+export type AdminBookstorePage = CursorPage<AdminBookstore> & { total: number | null };
+
+/** 관리자 목록의 거르기. hidden 은 "all"(모두) · "shown"(보이는 것만) · "hidden"(숨긴 것만). */
+export type AdminFilter = { q: string; area: string; category: string; hidden: "all" | "shown" | "hidden" };
+
+export type BookstoreMeta = { categories: string[]; areas: string[]; themes: string[] };
+
+/** GET /me — 서버가 판단한 "관리자인가" */
+export type Me = { id: string; email: string | null; is_admin: boolean; suspended: boolean };
+
+/** 추가 · 수정 때 서버로 보내는 칸. 수정은 바뀐 칸만 보냅니다(lib/bookstoreForm.ts). */
+export type BookstoreBody = Partial<{
+  title: string;
+  category: string;
+  area: string;
+  address: string;
+  one_liner: string;
+  overview: string;
+  theme_tags: string[];
+  indoor: boolean;
+  hidden: boolean;
+  image_url: string | null;
+  image_credit: string | null;
+  image_source_url: string | null;
+  instagram_url: string | null;
+}>;
