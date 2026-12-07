@@ -8,7 +8,7 @@ import { SpotImage } from "@/components/SpotImage";
 import { BRAND } from "@/lib/brand";
 import { buildExploreHref } from "@/lib/explore";
 import { SAMPLE_SPOTS } from "@/lib/sample-spots";
-import { photoCredit } from "@/lib/photo";
+import { mapSearchUrl, photoCredit } from "@/lib/photo";
 import { findSpotById } from "@/lib/spots";
 import type { Spot } from "@/lib/types";
 
@@ -48,6 +48,7 @@ function SpotDetail({ spot }: { spot: Spot }) {
           title={spot.title}
           tags={spot.theme_tags}
           className="aspect-4/3 w-full rounded-card md:aspect-video"
+          size="hero"
         />
         {/* 남의 사진은 출처를 밝혀야 해서, 사진이 있을 때만 출처를 작게 적고 원본이 있으면 새 탭 링크로 엽니다. */}
         {credit && (
@@ -108,6 +109,15 @@ function SpotDetail({ spot }: { spot: Spot }) {
       <section className="space-y-2">
         <h2 className="text-lg font-bold">{BRAND.spotAddressTitle}</h2>
         <p className={spot.address ? "" : "text-muted"}>{spot.address || BRAND.spotAddressEmpty}</p>
+        {/* 허락받은 사진이 없어, 실제 사진과 위치는 지도 서비스에서 보도록 새 탭으로 엽니다. */}
+        <a
+          href={mapSearchUrl(spot)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block text-sm font-semibold text-secondary underline-offset-4 hover:underline"
+        >
+          {BRAND.spotMapLink}
+        </a>
       </section>
     </article>
   );

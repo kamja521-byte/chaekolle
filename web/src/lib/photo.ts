@@ -10,3 +10,10 @@ export function photoCredit(spot: Pick<Spot, "image_url" | "image_credit" | "ima
   const href = /^https?:\/\//i.test(spot.image_source_url ?? "") ? spot.image_source_url : null;
   return { text, href };
 }
+
+// 허락받은 사진이 없을 때, 실제 사진과 위치는 지도 서비스에서 보도록 검색 링크를 만듭니다.
+// 확인하지 못한 가게 고유 주소(인스타그램 등)를 지어내지 않으려고, 이름과 지역만으로 검색합니다.
+export function mapSearchUrl(spot: Pick<Spot, "title" | "area">): string {
+  const query = `${spot.area} ${spot.title}`.trim();
+  return `https://map.naver.com/p/search/${encodeURIComponent(query)}`;
+}

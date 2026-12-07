@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { photoCredit } from "./photo";
+import { mapSearchUrl, photoCredit } from "./photo";
 import { makeSpot } from "./testSpots";
 
 describe("photoCredit", () => {
@@ -24,5 +24,21 @@ describe("photoCredit", () => {
   it("사진이나 출처 글이 없으면 표시하지 않습니다", () => {
     expect(photoCredit(makeSpot(1, { image_url: null, image_credit: "소심한책방 제공" }))).toBeNull();
     expect(photoCredit(makeSpot(1, { image_url: "/spots/1.jpg", image_credit: "  " }))).toBeNull();
+  });
+});
+
+describe("mapSearchUrl", () => {
+  it("지역과 책방 이름으로 네이버 지도 검색 주소를 만듭니다", () => {
+    const spot = makeSpot(1, { title: "소심한책방", area: "제주시" });
+    expect(mapSearchUrl(spot)).toBe(
+      `https://map.naver.com/p/search/${encodeURIComponent("제주시 소심한책방")}`,
+    );
+  });
+
+  it("이름에 띄어쓰기나 기호가 있어도 주소가 깨지지 않게 인코딩합니다", () => {
+    const url = mapSearchUrl(makeSpot(1, { title: "책방 소리소문 #2/3", area: "제주시" }));
+    expect(url).not.toContain(" ");
+    expect(url).not.toContain("#");
+    expect(decodeURIComponent(url.split("/search/")[1])).toBe("제주시 책방 소리소문 #2/3");
   });
 });

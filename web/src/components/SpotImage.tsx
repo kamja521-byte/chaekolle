@@ -56,9 +56,12 @@ type Props = {
   title: string;
   tags: readonly string[];
   className?: string; // 크기·비율은 부르는 쪽에서 정합니다
+  size?: "card" | "hero"; // 사진이 없을 때 이름 글자 크기. 상세 화면의 큰 그림만 hero
 };
 
-export function SpotImage({ imageUrl, title, tags, className = "" }: Props) {
+const NAME_SIZE = { card: "text-lg", hero: "text-3xl md:text-5xl" } as const;
+
+export function SpotImage({ imageUrl, title, tags, className = "", size = "card" }: Props) {
   // "어떤 주소가 실패했는지"를 기억해 두면, 주소가 바뀔 때 따로 초기화하지 않아도 됩니다.
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
@@ -76,14 +79,19 @@ export function SpotImage({ imageUrl, title, tags, className = "" }: Props) {
     );
   }
 
+  // 사진이 없을 때는 책방 이름을 크게 적어, 카드마다 같은 그림만 반복되지 않게 합니다.
+  // 카드와 상세 화면은 그림 크기가 많이 달라서, 글자 크기는 size 로 두 가지만 둡니다.
   const tone = pickFallbackTone(tags);
   return (
     <div
       role="img"
       aria-label={`${title} (사진 없음)`}
-      className={`flex items-center justify-center ${TONE_STYLE[tone]} ${className}`}
+      className={`flex flex-col items-center justify-center gap-3 p-4 text-center ${TONE_STYLE[tone]} ${className}`}
     >
       <ToneIcon tone={tone} />
+      <span aria-hidden="true" className={`line-clamp-2 break-keep font-extrabold leading-tight ${NAME_SIZE[size]}`}>
+        {title}
+      </span>
     </div>
   );
 }
