@@ -25,6 +25,8 @@ export const SAMPLE_SPOTS: Spot[] = [
     one_liner: "구좌읍 종달리의 동네 책방",
     theme_tags: ["독립서점"],
     indoor: true,
+    // 인스타그램 주소는 사용자가 직접 찾아 알려 준 것(2026-12-07)
+    instagram_url: "https://www.instagram.com/sosimbook/",
   },
   // 출처: https://www.bookshopmap.com/map/labas_books
   {
