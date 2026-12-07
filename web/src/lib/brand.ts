@@ -25,10 +25,45 @@ export const BRAND = {
 };
 
 // 위쪽 메뉴(넓은 화면)와 아래쪽 탭(좁은 화면)이 함께 쓰는 목록입니다. 메뉴를 더하거나 빼려면 여기만 고치세요.
-// 아직 이 주소들의 화면은 없어서, 누르면 "페이지 없음(404)"이 보입니다. 홈으로 가려면 왼쪽 글자 로고를 누릅니다.
+// 홈으로 가려면 왼쪽 글자 로고를 누릅니다.
 export const NAV_ITEMS = [
   { href: "/region", label: "지역" },
   { href: "/theme", label: "테마" },
   { href: "/course", label: "코스" },
   { href: "/story", label: "이야기" },
 ] as const;
+
+// 메뉴 네 화면(지역 · 테마 · 코스 · 이야기)의 문구
+export const REGION = {
+  title: "지역",
+  lead: "제주시와 서귀포시, 동네별로 책방을 모았어요.",
+  count: (n: number) => `${n}곳`,
+  townUnknown: "동네 미정",
+  more: "이 지역 책방만 보기",
+  empty: "아직 보여 드릴 책방이 없어요.",
+};
+
+export const THEME_PAGE = {
+  title: "테마",
+  lead: "어떤 책방을 좋아하세요? 테마를 골라 들어가 보세요.",
+  count: (n: number) => `책방 ${n}곳`,
+  more: "모두 보기",
+  empty: "아직 테마가 붙은 책방이 없어요.",
+};
+
+export const COURSE = {
+  title: "코스",
+  lead: "같은 지역, 같은 테마의 책방을 하루에 이어 걸어 보세요.",
+  name: (area: string, theme: string) => `${area} ${theme} 코스`,
+  stops: (n: number) => `${n}곳`,
+  // 위치가 아직 없어 거리 순서가 아니라는 것을 숨기지 않고 알립니다.
+  notice: "책방 위치를 아직 넣지 않아 들르는 순서는 거리순이 아니에요. 가기 전에 영업시간도 확인해 주세요.",
+  empty: "아직 코스로 이을 만큼 책방이 모이지 않았어요.",
+};
+
+export const STORY = {
+  title: "이야기",
+  lead: "책방마다 품고 있는 이야기를 천천히 읽어 보세요.",
+  more: "이 책방 보러 가기",
+  empty: "아직 들려드릴 이야기가 없어요.",
+};
