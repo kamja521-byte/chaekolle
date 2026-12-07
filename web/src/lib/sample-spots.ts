@@ -94,8 +94,9 @@ export const SAMPLE_SPOTS: Spot[] = [
     address: "제주특별자치도 제주시 조천읍 함덕로 9",
     lat: null,
     lng: null,
-    image_url: null,
-    image_credit: null,
+    // 사진은 사용자가 직접 찍어 보내 준 것(2026-12-07). 위아래를 조금 잘라 간판과 문이 보이게 함
+    image_url: "/spots/manchun.webp",
+    image_credit: "직접 촬영",
     image_source_url: null,
     overview: "제주시 조천읍 함덕에 있는 책방입니다. 하얀 건물의 1호점과 붉은 벽돌 건물의 2호점이 가까이 있습니다. 책방지도 기준 운영시간은 매일 11:00~18:00 입니다. 방문 전에 책방 SNS 나 전화로 영업 여부를 꼭 확인해 주세요.",
     one_liner: "함덕의 하얀 1호점과 붉은 벽돌 2호점",
