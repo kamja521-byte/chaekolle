@@ -40,6 +40,10 @@ NAME = "책길"
 TAGLINE = "동네 책방을 잇는 제주 여행"
 GREETING = "오늘은 어느 책방에 들를까요?"
 
+# 웹 배포 주소와 그 주소로 가는 QR 그림 (docs/make_qr.py 가 만듦)
+WEB_URL = "https://chaekolle.vercel.app"
+QR_IMAGE = Path(__file__).parent / "qr.png"
+
 
 # ---------- 작은 도우미 ----------
 
@@ -228,18 +232,21 @@ def slide_5_links(prs):
     add_title(slide, "직접 써 보세요", color=COLORS["white"])
     add_text(slide, 0.7, 1.9, 7.6, 2.4, [
         ("GitHub  github.com/kamja521-byte/chaekolle", False, COLORS["white"]),
-        (f"Vercel  {BLANK}", False, COLORS["white"]),
+        (f"Vercel  {WEB_URL}", False, COLORS["white"]),
     ], size=20)
     add_text(slide, 0.7, 3.6, 7.6, 2.4, [
         ("배운 점", True, COLORS["line"]),
         (BLANK, False, COLORS["white"]),
     ], size=20)
-    qr = add_card(slide, 9.2, 1.9, 3.4, 3.4, COLORS["white"])
-    label_in(qr, "QR 코드", 18, COLORS["muted"], bold=False)
-    add_text(slide, 9.2, 5.45, 3.4, 0.5, ["웹 주소로 가는 QR"], size=14, color=COLORS["line"], align=PP_ALIGN.CENTER)
+    if QR_IMAGE.exists():
+        # 그림 자체에 흰 여백이 있어 어두운 바탕에서도 카메라가 테두리를 찾습니다.
+        slide.shapes.add_picture(str(QR_IMAGE), Inches(9.2), Inches(1.9), Inches(3.4), Inches(3.4))
+    else:
+        qr = add_card(slide, 9.2, 1.9, 3.4, 3.4, COLORS["white"])
+        label_in(qr, "QR 코드\n(python docs/make_qr.py)", 16, COLORS["muted"], bold=False)
+    add_text(slide, 9.2, 5.45, 3.4, 0.5, ["휴대폰 카메라로 찍어 보세요"], size=14, color=COLORS["line"], align=PP_ALIGN.CENTER)
     slide.notes_slide.notes_text_frame.text = (
-        "Vercel 웹 주소와 배운 점은 저장소에 없어 ○○ 로 비웠습니다. "
-        "QR 자리의 흰 상자를 지우고 QR 그림을 넣으세요."
+        "배운 점은 저장소에 없어 ○○ 로 비웠습니다. QR 은 docs/qr.png(웹 주소)이고, docs/make_qr.py 로 다시 만듭니다."
     )
 
 

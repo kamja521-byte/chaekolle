@@ -22,6 +22,12 @@
 
 ## 제출물 — 영상 · 포트폴리오 · 배포 주소
 
+### 책길 웹 주소
+
+<https://chaekolle.vercel.app> — 휴대폰 카메라로 아래 QR 을 찍으면 열립니다. (QR 은 `python docs/make_qr.py` 로 다시 만듭니다)
+
+<img src="docs/qr.png" alt="책길 웹(https://chaekolle.vercel.app)으로 가는 QR 코드" width="180">
+
 최종 프로젝트에서 내는 것과 같은 묶음입니다. 파일은 [portfolio/](portfolio/README.md) 폴더에 있습니다.
 
 | 번호 | 무엇 | 어디 |

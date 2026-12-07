@@ -44,6 +44,8 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 
 발표 자료 다섯 장(2026-12-07): `docs/make_slides.py`(python-pptx) → `docs/presentation.pptx`. 글은 README · brand.ts · 서버 코드에서만 옮기고, 저장소에 없는 불편 · 근거 · Vercel 웹 주소 · 배운 점 · 발표자는 "○○". 파일 검사(스키마 · 관계) 통과, LibreOffice 로 열어 다섯 장을 그림으로 확인. ⏳ 실제 파워포인트로 열기 — 작업 공간에 파워포인트가 없음.
 
+웹 주소 QR(2026-12-07): `docs/make_qr.py`(qrcode) → `docs/qr.png`, 주소 `https://chaekolle.vercel.app`. 발표 자료 마지막 장 · README "배포 주소" 아래에 넣음. QR 읽기 도구(zxing)로 그림 파일과 렌더한 발표 자료 5장 모두 같은 주소가 읽힘. ⏳ 휴대폰 카메라로 찍어 웹이 열리는지 — 작업 공간에 휴대폰이 없고, 작업 공간 네트워크에서 이 주소에 접속이 되지 않아 웹이 떠 있는지도 확인하지 못함.
+
 응답 시간(로컬): DB 조회 5~7ms, 찜·일정 190~280ms(로그인 확인 왕복 포함), 날씨 첫 호출 2.3초(이후 10분 캐시), AI 일정 1일 8.6초 · 2~3일 14~21초.
 
 ## 웹 화면 (Next.js)
