@@ -215,6 +215,55 @@ void main() {
     await expectLater(api.getFavorites(), throwsA(isA<ApiException>().having((e) => e.isUnauthorized, 'unauthorized', true)));
   });
 
+  test('401 은 서버가 어떤 설명을 보내든 "로그인이 필요해요." 로 바뀐다', () async {
+    // 토큰이 만료되면 서버(또는 Supabase)가 영어 설명을 보낼 수 있어, 화면에는 늘 같은 문구를 보여 줍니다.
+    for (final body in [
+      jsonResponse({'detail': 'Invalid or expired token'}, 401),
+      jsonResponse({'message': 'JWT expired'}, 401),
+      http.Response('', 401),
+    ]) {
+      final api = ApiClient(baseUrl: 'http://fake', client: MockClient((req) async => body));
+      for (final call in [api.getFavorites(), api.addFavorite(12), api.removeFavorite(12)]) {
+        await expectLater(
+          call,
+          throwsA(isA<ApiException>()
+              .having((e) => e.message, 'message', '로그인이 필요해요.')
+              .having((e) => e.statusCode, 'status', 401)),
+        );
+      }
+    }
+  });
+
+  test('찜 주소(목록 · 추가 · 삭제)에는 로그인 토큰이 붙고, 로그아웃 상태면 붙지 않는다', () async {
+    String? token = 'abc123';
+    final seen = <String, String?>{};
+    final api = ApiClient(
+      baseUrl: 'http://fake',
+      tokenProvider: () => token,
+      client: MockClient((req) async {
+        seen['${req.method} ${req.url.path}'] = req.headers['Authorization'];
+        if (req.method == 'GET') return jsonResponse({'items': <Object>[], 'next_cursor': null});
+        if (req.method == 'POST') return jsonResponse({'spot_id': 12}, 201);
+        return http.Response('', 204);
+      }),
+    );
+
+    await api.getFavorites();
+    await api.addFavorite(12);
+    await api.removeFavorite(12);
+    expect(seen, {
+      'GET /me/favorites': 'Bearer abc123',
+      'POST /me/favorites': 'Bearer abc123',
+      'DELETE /me/favorites/12': 'Bearer abc123',
+    });
+
+    // 로그아웃하면 tokenProvider 가 null 을 돌려줍니다. 요청마다 다시 묻기 때문에 바로 반영돼야 합니다.
+    token = null;
+    seen.clear();
+    await api.getFavorites();
+    expect(seen, {'GET /me/favorites': null});
+  });
+
   test('서버에 닿지 못하면 안내 문구가 담긴 ApiException', () async {
     final api = ApiClient(
       baseUrl: 'http://fake',

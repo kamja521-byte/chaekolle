@@ -14,6 +14,9 @@ import '../models/trip.dart';
 import '../models/usage.dart';
 import '../models/weather.dart';
 
+/// 401(로그인 필요)일 때 화면에 보여 줄 문구. 서버 설명과 상관없이 항상 이것입니다.
+const String loginRequiredMessage = '로그인이 필요해요.';
+
 /// 서버가 돌려준 오류(또는 서버에 닿지 못한 상황)를 한국어 메시지로 담습니다.
 class ApiException implements Exception {
   final String message;
@@ -216,11 +219,13 @@ class ApiClient {
 
   /// 오류 본문 `{detail: "..."}` 에서 설명을 꺼냅니다. 모양이 다르면 기본 문구.
   String _detailOf(String text, int status) {
+    // 401 은 토큰 없음·만료·위조 어느 쪽이든 사용자가 할 일은 "다시 로그인" 하나라서,
+    // 서버가 보낸 설명(영어일 수도 있음) 대신 늘 같은 문구를 씁니다.
+    if (status == 401) return loginRequiredMessage;
     try {
       final json = jsonDecode(text);
       if (json is Map && json['detail'] is String) return json['detail'] as String;
     } catch (_) {}
-    if (status == 401) return '로그인이 필요해요.';
     if (status == 404) return '찾을 수 없어요.';
     if (status == 503) return '지금은 이 기능을 쓸 수 없어요. 잠시 후 다시 시도해 주세요.';
     return '문제가 생겼어요. (오류 $status)';
