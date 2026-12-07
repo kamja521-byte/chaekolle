@@ -7,6 +7,15 @@ export const BRAND = {
   greeting: "오늘은 어느 책방에 들를까요?",
 };
 
+// 홈 화면(/)의 소제목과 AI 안내 카드 문구
+export const HOME = {
+  themesTitle: "어떤 책방을 찾나요?",
+  recommendedTitle: "지금 들르기 좋은 책방",
+  aiCardTitle: "AI에게 책방 코스 맡기기",
+  aiCardBody: "누구와, 며칠 다니는지만 알려 주세요. 날씨까지 생각해 책방을 잇는 하루 코스를 짜 드려요.",
+  aiCardCta: "코스 짜러 가기",
+};
+
 // 기업 주제 화면 맨 위에 늘 보이는 표시. 서버(brief.notice)가 같은 글을 주지만, 서버를 못 불러와도 보여야 해서 여기에도 둡니다.
 export const LEARNING_NOTICE = "학습용 결과물입니다. 공식 안내가 아닙니다.";
 

@@ -1,6 +1,6 @@
 "use client";
 
-// 홈: 인사 + 검색바 → 날씨 배너 → 테마 칩 → "지금 가기 좋은 곳" → AI 플래너 안내
+// 홈: 인사 + 검색바 → 날씨 배너 → 테마 칩 → 추천 장소 → AI 플래너 안내 (문구는 lib/brand.ts 의 HOME)
 import Link from "next/link";
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
@@ -11,7 +11,7 @@ import { ThemeChips } from "@/components/ThemeChips";
 import { WeatherBanner } from "@/components/WeatherBanner";
 import { ErrorBox, Loading } from "@/components/States";
 import { btnPrimary } from "@/components/ui";
-import { BRAND, MAGAZINE } from "@/lib/brand";
+import { BRAND, HOME, MAGAZINE } from "@/lib/brand";
 import { buildQuery } from "@/lib/format";
 import { getMeta, getSpots, getWeather } from "@/lib/api";
 import { useAsync } from "@/hooks/useAsync";
@@ -36,8 +36,8 @@ export default function HomePage() {
         </p>
       ) : null}
 
-      <section aria-label="테마" className="space-y-3">
-        <h2 className="text-lg font-bold">테마로 찾기</h2>
+      <section aria-label={HOME.themesTitle} className="space-y-3">
+        <h2 className="text-lg font-bold">{HOME.themesTitle}</h2>
         {meta.data && (
           <ThemeChips themes={meta.data.themes} onSelect={(theme) => router.push(`/explore${buildQuery({ theme })}`)} />
         )}
@@ -50,8 +50,8 @@ export default function HomePage() {
         {MAGAZINE.homeLink}
       </Link>
 
-      <section aria-label="지금 가기 좋은 곳" className="space-y-3">
-        <h2 className="text-lg font-bold">지금 가기 좋은 곳</h2>
+      <section aria-label={HOME.recommendedTitle} className="space-y-3">
+        <h2 className="text-lg font-bold">{HOME.recommendedTitle}</h2>
         {/* 날씨 확인이 끝난 뒤에 불러옵니다. 날씨를 못 불러오면 비 안 오는 것으로 보고 실외 장소를 보여 줍니다. */}
         {weather.loading ? <Loading /> : <Recommended indoor={weather.data?.rainy_today ?? false} />}
       </section>
@@ -60,12 +60,12 @@ export default function HomePage() {
         <div className="space-y-1">
           <h2 className="flex items-center gap-2 text-lg font-bold">
             <Sparkles size={20} className="text-primary" aria-hidden="true" />
-            AI에게 일정 맡기기
+            {HOME.aiCardTitle}
           </h2>
-          <p className="text-sm text-muted">누구와, 며칠 가는지만 알려 주세요. 날씨까지 고려해 일정을 짜 드려요.</p>
+          <p className="text-sm text-muted">{HOME.aiCardBody}</p>
         </div>
         <Link href="/planner" className={btnPrimary}>
-          일정 짜러 가기
+          {HOME.aiCardCta}
         </Link>
       </section>
     </div>
