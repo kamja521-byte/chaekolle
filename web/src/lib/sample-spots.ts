@@ -114,6 +114,8 @@ export const SAMPLE_SPOTS: Spot[] = [
     one_liner: "구좌읍 세화리의 동네 책방",
     theme_tags: ["독립서점"],
     indoor: true,
+    // 인스타그램 주소는 사용자가 직접 찾아 알려 준 것(2026-12-07)
+    instagram_url: "https://www.instagram.com/bookshop_margo/",
   },
   // 출처: https://www.bookshopmap.com/map?id=37c95f7dfd60cb58f1ccc565add22fb8cf2e960ac20471c4c7c2a1526899a06f
   {
