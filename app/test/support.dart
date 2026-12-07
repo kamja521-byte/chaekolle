@@ -137,11 +137,16 @@ const planDay = ItineraryDay(
 
 /// 일정 짜기·저장만 흉내 내는 가짜 서버. 불린 내용을 기록합니다.
 class PlanApi extends FakeApi {
+  PlanApi({super.spots});
+
   bool failPlan = false;
   bool failSave = false;
 
   /// true 면 서버가 일정을 자동으로 저장해 준 것처럼 답합니다(로그인한 채로 짠 경우).
   bool autoSaved = false;
+
+  /// 서버가 돌려줄 mode. 'rule' 이면 AI 대신 규칙으로 짠 "간단 추천" 입니다.
+  String planMode = 'ai';
   final planCalls = <Map<String, Object?>>[];
   final saveCalls = <String>[];
 
@@ -150,7 +155,7 @@ class PlanApi extends FakeApi {
     planCalls.add({'message': message, 'days': days, 'companions': companions, 'startDate': startDate});
     if (failPlan) throw const ApiException('지금은 이 기능을 쓸 수 없어요.', statusCode: 503);
     return PlanResult(
-      mode: 'ai',
+      mode: planMode,
       answer: '추천이에요',
       itinerary: const [planDay],
       sources: const [],

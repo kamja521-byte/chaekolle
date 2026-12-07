@@ -56,6 +56,18 @@ void main() {
     expect(c.result?.answer, '추천이에요');
   });
 
+  test('서버가 규칙으로 짠 일정(mode: rule)이면 결과가 "간단 추천"으로 표시된다', () async {
+    final c = PlannerController(api: PlanApi()..planMode = 'rule');
+    c.message = '제주';
+    await c.submit();
+    expect(c.result?.isSimple, true);
+
+    final ai = PlannerController(api: PlanApi());
+    ai.message = '제주';
+    await ai.submit();
+    expect(ai.result?.isSimple, false);
+  });
+
   test('요청 실패: 오류 문구를 갖고 결과는 없다', () async {
     final api = PlanApi()..failPlan = true;
     final c = PlannerController(api: api);

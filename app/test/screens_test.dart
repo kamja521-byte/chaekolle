@@ -180,4 +180,54 @@ void main() {
     expect(find.text('추천이에요'), findsOneWidget);
     expect(find.text('내 여행에 저장'), findsOneWidget);
   });
+
+  testWidgets('플래너: 서버가 mode: rule 로 답하면 "간단 추천" 표시가 붙는다', (tester) async {
+    final api = PlanApi()..planMode = 'rule';
+    await pumpApp(tester, api);
+    await tester.tap(find.text('AI 플래너').last);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), '비 오는 날 코스');
+    await tester.tap(find.text('일정 짜기'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('간단 추천'), findsOneWidget);
+  });
+
+  testWidgets('홈: "AI에게 일정 맡기기" 카드를 누르면 AI 플래너 탭으로 간다', (tester) async {
+    await pumpApp(tester, PlanApi(spots: sampleSpots(2)));
+    expect(find.text('일정 짜기'), findsNothing);
+
+    // 카드는 추천 목록 아래에 있어 좁은 화면에서는 내려야 보입니다.
+    await tester.scrollUntilVisible(find.text('AI에게 일정 맡기기'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('AI에게 일정 맡기기'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('일정 짜기'), findsOneWidget);
+  });
+
+  testWidgets('상세: "이 장소로 일정 짜기"를 누르면 입력칸이 채워진 채로 AI 플래너 탭이 열린다', (tester) async {
+    final api = PlanApi(spots: sampleSpots(2));
+    // 상세의 지도 출처 글("OpenStreetMap contributors")은 테스트 글꼴(글자마다 정사각형)로는
+    // 폰 폭을 넘어 가짜 넘침 오류가 나서, 이 테스트만 넓은 화면으로 띄웁니다.
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(JejuApp(api: api, auth: AuthService.disabled()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('관광지 1'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('이 장소로 일정 짜기'), 200);
+    await tester.tap(find.text('이 장소로 일정 짜기'));
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, '관광지 1을 포함한 일정');
+
+    // 채워진 글 그대로 요청이 간다.
+    await tester.tap(find.text('일정 짜기'));
+    await tester.pumpAndSettle();
+    expect(api.planCalls.single, containsPair('message', '관광지 1을 포함한 일정'));
+  });
 }
