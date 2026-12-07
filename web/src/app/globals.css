@@ -5,13 +5,13 @@
   @theme 안에 --color-이름 으로 적으면 bg-이름, text-이름, border-이름 처럼 바로 쓸 수 있습니다.
 */
 @theme {
-  --color-primary: #f26b1d; /* 감귤 오렌지: 주요 버튼, 선택된 칩 */
-  --color-primary-dark: #d4560f; /* 버튼 눌림·호버 */
-  --color-secondary: #0f766e; /* 바다 틸: 태그, 링크 */
-  --color-ink: #1f2430; /* 본문 글자 */
+  --color-primary: #a63f27; /* 책등 벽돌색: 주요 버튼, 선택된 칩 (흰 글자와 대비 6.3:1) */
+  --color-primary-dark: #82301d; /* 버튼 눌림·호버 */
+  --color-secondary: #2f6a4f; /* 책방 초록: 태그, 링크 */
+  --color-ink: #2b2522; /* 먹색: 본문 글자 */
   --color-muted: #6b7280; /* 보조 글자 */
   --color-line: #e7e2da; /* 테두리 */
-  --color-sand: #faf7f2; /* 페이지 바탕 */
+  --color-sand: #fbf8f1; /* 종이색: 페이지 바탕 */
   --color-surface: #ffffff; /* 카드 바탕 */
 
   --radius-card: 16px;
