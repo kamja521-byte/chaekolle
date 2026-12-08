@@ -176,8 +176,9 @@ export const SAMPLE_SPOTS: Spot[] = [
     address: "제주특별자치도 서귀포시 안덕면 화순로56번길 28",
     lat: null,
     lng: null,
-    image_url: null,
-    image_credit: null,
+    // 사진은 책방에 허락받아 사용자가 보내 준 것(2026-12-08). 카드 비율(4:3)에 맞춰 자름
+    image_url: "/spots/wandu.webp",
+    image_credit: "농촌책방 완두콩 제공",
     image_source_url: null,
     overview: "서귀포시 안덕면 화순리에 있는 책방입니다. 책방지도 기준 월요일~토요일 10:00~20:00 에 열고 일요일에 쉽니다. 방문 전에 책방 SNS 나 전화로 영업 여부를 꼭 확인해 주세요.",
     one_liner: "안덕면 화순리의 농촌 책방",
