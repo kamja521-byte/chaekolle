@@ -97,8 +97,8 @@ export const SAMPLE_SPOTS: Spot[] = [
     category: "독립서점",
     area: "제주시",
     address: "제주특별자치도 제주시 조천읍 함덕로 9",
-    lat: null,
-    lng: null,
+    lat: 33.54071,
+    lng: 126.67343,
     // 사진은 책방에 허락받아 사용자가 보내 준 것(2026-12-08). 붉은 벽돌 건물 전체가 보이는 사진으로 바꿈
     image_url: "/spots/manchun.webp",
     image_credit: "만춘서점 제공",
