@@ -198,7 +198,7 @@ export const SAMPLE_SPOTS: Spot[] = [
     address: "제주특별자치도 서귀포시 대정읍 동일하모로220번길 19",
     lat: null,
     lng: null,
-    // 책방 로고는 책방에 허락받아 사용자가 보내 준 것(2026-12-08). 로고가 잘리지 않게 좌우에 바탕색을 채움
+    // 사진은 책방에 허락받아 사용자가 보내 준 것(2026-12-08). 로고 대신 파란 차양이 보이는 가게 앞 사진으로 바꿈
     image_url: "/spots/anotherpage.webp",
     image_credit: "어나더페이지 제공",
     image_source_url: null,
