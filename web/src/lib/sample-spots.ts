@@ -58,7 +58,7 @@ export const SAMPLE_SPOTS: Spot[] = [
     address: "제주특별자치도 서귀포시 안덕면 산방로 374 (사계리)",
     lat: null,
     lng: null,
-    // 사진은 책방에 허락받아 사용자가 보내 준 것(2026-12-08). 카드 비율(4:3)에 맞춰 자름
+    // 사진은 책방에 허락받아 사용자가 보내 준 것(2026-12-08). 담쟁이 덮인 가게 앞 사진으로 바꿈
     image_url: "/spots/windy.webp",
     image_credit: "어떤바람 제공",
     image_source_url: null,
