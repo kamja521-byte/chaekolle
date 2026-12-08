@@ -158,7 +158,7 @@ export const SAMPLE_SPOTS: Spot[] = [
     address: "제주특별자치도 제주시 한경면 저지동길 8-31",
     lat: null,
     lng: null,
-    // 책방 로고는 책방에 허락받아 사용자가 보내 준 것(2026-12-08). 동그란 로고가 잘리지 않게 좌우에 바탕색을 채움
+    // 사진은 책방에 허락받아 사용자가 보내 준 것(2026-12-08). 처음엔 로고였다가 노란 길 안내 표지판 사진으로 바꿈
     image_url: "/spots/sorisomoon.webp",
     image_credit: "책방 소리소문 제공",
     image_source_url: null,
