@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../brand.dart';
 import '../controllers/course_controller.dart';
+import '../format.dart';
 import '../models/course.dart';
 import '../theme.dart';
 
@@ -170,6 +171,16 @@ class _CourseCard extends StatelessWidget {
                 Text(course.bookstore.title, style: const TextStyle(fontWeight: FontWeight.w700)),
                 if (course.bookstore.oneLiner.isNotEmpty)
                   Text(course.bookstore.oneLiner, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                _LinkButton(
+                  label: CourseText.mapLink,
+                  url: mapUrl(
+                    title: course.bookstore.title,
+                    area: course.bookstore.area,
+                    lat: course.bookstore.lat,
+                    lng: course.bookstore.lng,
+                  ),
+                  openLink: openLink,
+                ),
               ],
             ),
           ),
@@ -241,11 +252,6 @@ class _PlaceRow extends StatelessWidget {
 
   const _PlaceRow({required this.place, required this.openLink});
 
-  Future<void> _open(BuildContext context, String url) async {
-    final messenger = ScaffoldMessenger.of(context);
-    if (!await openLink(url)) messenger.showSnackBar(const SnackBar(content: Text(CourseText.linkFailed)));
-  }
-
   @override
   Widget build(BuildContext context) {
     final url = place.sourceUrl;
@@ -261,22 +267,40 @@ class _PlaceRow extends StatelessWidget {
             ]),
             style: const TextStyle(fontSize: 14, height: 1.5),
           ),
-          if (url != null)
-            TextButton(
-              onPressed: () => _open(context, url),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.secondary,
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                // 글 줄 사이에 큰 빈칸이 생기지 않게 버튼 높이를 글 높이에 맞춥니다.
-                minimumSize: const Size(0, 28),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                visualDensity: VisualDensity.compact,
-                textStyle: const TextStyle(fontSize: 12, decoration: TextDecoration.underline),
-              ),
-              child: const Text(CourseText.source),
-            ),
+          if (url != null) _LinkButton(label: CourseText.source, url: url, openLink: openLink),
         ],
       ),
+    );
+  }
+}
+
+/// 브라우저로 여는 작은 글 링크(근거 글, 지도). 열지 못하면 알림을 띄웁니다.
+class _LinkButton extends StatelessWidget {
+  final String label;
+  final String url;
+  final LinkOpener openLink;
+
+  const _LinkButton({required this.label, required this.url, required this.openLink});
+
+  Future<void> _open(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (!await openLink(url)) messenger.showSnackBar(const SnackBar(content: Text(CourseText.linkFailed)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: () => _open(context),
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.secondary,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        // 글 줄 사이에 큰 빈칸이 생기지 않게 버튼 높이를 글 높이에 맞춥니다.
+        minimumSize: const Size(0, 28),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: VisualDensity.compact,
+        textStyle: const TextStyle(fontSize: 12, decoration: TextDecoration.underline),
+      ),
+      child: Text(label),
     );
   }
 }

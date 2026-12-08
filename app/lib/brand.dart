@@ -21,5 +21,7 @@ class CourseText {
   static const loadFailed = '코스를 불러오지 못했어요.';
   static const retry = '다시 시도';
   static const empty = '아직 보여 줄 코스가 없어요.';
-  static const linkFailed = '글을 열지 못했어요.';
+  static const linkFailed = '링크를 열지 못했어요.';
+  // 위치가 있으면 카카오맵 핀, 없으면 네이버 지도 검색으로 열려서 지도 이름을 적지 않습니다(format.dart 의 mapUrl).
+  static const mapLink = '지도에서 위치 보기';
 }

@@ -33,6 +33,14 @@ void main() {
     await tester.tap(find.text(CourseText.source).first);
     await tester.pump();
     expect(opened, ['https://example.com/a']);
+
+    // 지도 버튼: 위치가 있는 책방은 카카오맵 핀, 없는 책방은 네이버 검색
+    expect(find.text(CourseText.mapLink), findsNWidgets(2));
+    await tester.tap(find.text(CourseText.mapLink).first);
+    await tester.tap(find.text(CourseText.mapLink).last);
+    await tester.pump();
+    expect(opened[1], startsWith('https://map.kakao.com/link/map/'));
+    expect(opened[2], startsWith('https://map.naver.com/p/search/'));
   });
 
   testWidgets('서버가 꺼져 있으면 오류 안내와 다시 시도가 보이고, 다시 시도로 불러온다', (tester) async {

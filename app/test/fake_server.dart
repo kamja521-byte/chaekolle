@@ -8,7 +8,7 @@ import 'package:http/testing.dart';
 final sampleCourses = [
   {
     'bookstore_id': 1,
-    'bookstore': {'id': 1, 'title': '소심한책방', 'area': '제주시', 'one_liner': '구좌읍 종달리의 동네 책방'},
+    'bookstore': {'id': 1, 'title': '소심한책방', 'area': '제주시', 'one_liner': '구좌읍 종달리의 동네 책방', 'lat': 33.49149, 'lng': 126.90311},
     'sights': [
       {'kind': '구경', 'name': '종달리해변', 'note': '마을 바닷가', 'source_url': 'https://example.com/a'},
       {'kind': '구경', 'name': '성산일출봉', 'note': '분화구', 'source_url': null},
@@ -19,7 +19,7 @@ final sampleCourses = [
   },
   {
     'bookstore_id': 2,
-    'bookstore': {'id': 2, 'title': '라바북스', 'area': '서귀포시', 'one_liner': '위미리의 동네 책방'},
+    'bookstore': {'id': 2, 'title': '라바북스', 'area': '서귀포시', 'one_liner': '위미리의 동네 책방', 'lat': null, 'lng': null},
     'sights': <Object>[],
     'meals': [
       {'kind': '식사', 'name': '무주향', 'note': '보말죽', 'source_url': null},

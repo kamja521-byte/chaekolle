@@ -11,6 +11,8 @@ void main() {
     expect(courses.first.sights.last.sourceUrl, isNull);
     expect(courses.first.meals.single.sourceUrl, 'https://example.com/b');
     expect(courses.last.sights, isEmpty);
+    expect(courses.first.bookstore.lat, 33.49149);
+    expect(courses.last.bookstore.lat, isNull);
   });
 
   test('서버가 이유(detail)를 보내면 그 문구를 오류로 쓴다', () async {

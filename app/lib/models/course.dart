@@ -23,14 +23,18 @@ class CourseBookstore {
   final String title;
   final String area;
   final String oneLiner;
+  final double? lat; // 책방 위치. 아직 모르면 null
+  final double? lng;
 
-  const CourseBookstore({required this.id, required this.title, this.area = '', this.oneLiner = ''});
+  const CourseBookstore({required this.id, required this.title, this.area = '', this.oneLiner = '', this.lat, this.lng});
 
   factory CourseBookstore.fromJson(Map<String, dynamic> json) => CourseBookstore(
         id: json['id'] as int,
         title: json['title'] as String,
         area: (json['area'] as String?) ?? '',
         oneLiner: (json['one_liner'] as String?) ?? '',
+        lat: (json['lat'] as num?)?.toDouble(),
+        lng: (json['lng'] as num?)?.toDouble(),
       );
 }
 
