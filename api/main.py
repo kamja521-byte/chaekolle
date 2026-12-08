@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 
 from config import settings
 from deps import get_weather_service  # noqa: F401  (테스트에서 main.get_weather_service 로 바꿔 끼웁니다)
-from routers import admin, admin_bookstores, agent, bookstores, me, spots, system, topics, weather
+from routers import admin, admin_bookstores, agent, bookstores, courses, me, spots, system, topics, weather
 from services.photos import PHOTO_DIR
 
 app = FastAPI(title="제주 한 바퀴 API", version="1.2.0")
@@ -45,3 +45,4 @@ app.include_router(admin.router)    # /admin/users, /admin/spots (관리자만)
 app.include_router(topics.router)   # /topics, /topics/coast · global · local (기업 주제 샘플)
 app.include_router(bookstores.router)        # /bookstores, /bookstores/meta (책올레 책방)
 app.include_router(admin_bookstores.router)  # /admin/bookstores (책올레 책방 관리, 관리자만)
+app.include_router(courses.router)           # /courses (책올레 하루 한 책방 코스)

@@ -356,6 +356,24 @@ Spot 과 같은 칸에 `instagram_url`(책방 인스타그램 계정 주소, 없
 - `GET /bookstores?q=&area=&category=&theme=&size=20&cursor=` → `{ "items": [Bookstore, ...], "next_cursor": null, "total": 10 }`. 숨긴 책방은 빠집니다. `q` 는 이름 · 한 줄 소개 · 주소 중 하나에 들어 있으면 찾습니다(예: `q=종달` → 종달리의 책방). 커서 약속은 위 "목록을 나눠 받기"와 같습니다.
 - `GET /bookstores/{id}` → Bookstore. 없거나 숨긴 책방이면 `404`.
 
+### 하루 한 책방 코스 — GET /courses (2026-12-08 추가)
+
+누구나 부를 수 있고 로그인 · DB 가 필요 없습니다. 자료는 `api/data/course_places.json` 에 있습니다(블로그 · 맛집 사이트 글을 보고 고른 곳이라 곳마다 근거 글 주소를 둠).
+책방 하나를 중심으로 **오전 근처 구경(`sights`) → 점심 근처 식당(`meals`) → 오후 책방** 순서의 하루 코스입니다. 책방 자체의 정보는 `bookstore_id` 로 책방 자료에서 찾습니다.
+
+- `GET /courses` → `[BookstoreCourse, ...]` (책방 id 차례)
+
+```json
+{
+  "bookstore_id": 1,
+  "sights": [{ "kind": "구경", "name": "종달리해변", "note": "책방과 함께 걷는 여행기가 많은 마을 바닷가", "source_url": "https://..." }],
+  "meals": [{ "kind": "식사", "name": "종달수다뜰", "note": "한정식 · 갈치조림", "source_url": "https://..." }]
+}
+```
+
+- `kind`: `"구경"` 또는 `"식사"`. `source_url`: 고를 때 근거로 삼은 글(`https://`). 큰 바닷가 · 오름 · 항구처럼 누구나 아는 곳은 `null`.
+- 가게는 문을 닫거나 쉬는 날이 바뀔 수 있어, 화면은 "가기 전에 확인" 안내를 함께 보여 줍니다.
+
 ### 관리자 (`/admin/bookstores`)
 
 권한 규칙은 위 "관리자 주소"와 같습니다(토큰 없으면 `401`, 관리자가 아니면 `403`).

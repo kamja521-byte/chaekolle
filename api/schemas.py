@@ -374,6 +374,21 @@ class LocalGuide(BaseModel):
 INSTAGRAM_URL = r"^https://(www\.)?instagram\.com/[A-Za-z0-9._]{1,30}/?$"
 
 
+class CoursePlace(BaseModel):
+    """하루 코스에서 책방과 함께 들르는 곳 한 곳. kind 는 "구경"(오전) 또는 "식사"(점심)."""
+    kind: Literal["구경", "식사"]
+    name: str
+    note: str = ""
+    source_url: str | None = None  # 이 곳을 고를 때 근거로 삼은 글. 큰 바닷가 · 오름처럼 누구나 아는 곳은 null
+
+
+class BookstoreCourse(BaseModel):
+    """책방 하나를 중심으로 한 하루 코스: 오전 근처 구경 → 점심 근처 식당 → 오후 책방."""
+    bookstore_id: int
+    sights: list[CoursePlace] = []
+    meals: list[CoursePlace] = []
+
+
 class Bookstore(BaseModel):
     """책방 한 곳. 관광지(Spot)와 같은 칸에 인스타그램 주소가 더해진 모양입니다."""
     id: int
