@@ -361,19 +361,22 @@ Spot 과 같은 칸에 `instagram_url`(책방 인스타그램 계정 주소, 없
 누구나 부를 수 있고 로그인 · DB 가 필요 없습니다. 자료는 `api/data/course_places.json` 에 있습니다(블로그 · 맛집 사이트 글을 보고 고른 곳이라 곳마다 근거 글 주소를 둠).
 책방 하나를 중심으로 **오전 근처 구경(`sights`) → 점심 근처 식당(`meals`) → 오후 책방** 순서의 하루 코스입니다. 책방 자체의 정보는 `bookstore_id` 로 책방 자료에서 찾습니다.
 
-- `GET /courses` → `[BookstoreCourse, ...]` (책방 id 차례)
+- `GET /courses?lang=ko` → `[BookstoreCourse, ...]` (책방 id 차례)
+- `lang`: `ko`(기본) · `en` · `ja` · `zh`(중국어 간체). 그 밖의 값이면 `422`. 2026-12-08 더함.
 
 ```json
 {
   "bookstore_id": 1,
-  "bookstore": { "id": 1, "title": "소심한책방", "area": "제주시", "one_liner": "구좌읍 종달리의 동네 책방", "lat": 33.49149, "lng": 126.90311 },
-  "sights": [{ "kind": "구경", "name": "종달리해변", "note": "책방과 함께 걷는 여행기가 많은 마을 바닷가", "source_url": "https://..." }],
-  "meals": [{ "kind": "식사", "name": "종달수다뜰", "note": "한정식 · 갈치조림", "source_url": "https://..." }]
+  "bookstore": { "id": 1, "title": "소심한책방", "title_ko": "소심한책방", "area": "제주시", "one_liner": "구좌읍 종달리의 동네 책방", "lat": 33.49149, "lng": 126.90311 },
+  "sights": [{ "kind": "구경", "name": "종달리해변", "name_ko": "종달리해변", "note": "책방과 함께 걷는 여행기가 많은 마을 바닷가", "source_url": "https://..." }],
+  "meals": [{ "kind": "식사", "name": "종달수다뜰", "name_ko": "종달수다뜰", "note": "한정식 · 갈치조림", "source_url": "https://..." }]
 }
 ```
 
 - `bookstore`: 책방 요약(2026-12-08 더함). 책방 목록을 따로 갖지 않은 앱이 이 주소 하나로 코스를 그릴 수 있게 붙입니다. 책올레 서버에 아직 DB 비밀 키가 없어 DB 대신 처음 넣은 자료(`api/data/bookstores.json`)에서 읽습니다. 요약을 찾지 못한 코스는 빠집니다. `lat` · `lng` 는 책방 위치이고, 아직 모르면 `null` 입니다(2026-12-08 더함, 사용자가 지도 앱에서 확인한 값).
 - `kind`: `"구경"` 또는 `"식사"`. `source_url`: 고를 때 근거로 삼은 글(`https://`). 큰 바닷가 · 오름 · 항구처럼 누구나 아는 곳은 `null`.
+- 다른 언어(`lang=en` 등): `bookstore` 의 `title` · `area` · `one_liner` 와 곳마다의 `name` · `note` 가 그 언어로 옵니다. 번역은 미리 적어 둔 `api/data/course_i18n.json` 에 있습니다(실행할 때 AI 로 번역하지 않음). 번역이 빠진 칸은 한국어 그대로 옵니다.
+- `title_ko` · `name_ko`: 언어와 상관없이 늘 한국어 이름. 외국어 화면에서도 간판 · 지도 앱 검색에 쓸 수 있게 함께 보여 주려는 것입니다. `kind` 는 언어와 상관없이 `"구경"` · `"식사"` 그대로입니다(화면이 칸을 나누는 열쇠).
 - 가게는 문을 닫거나 쉬는 날이 바뀔 수 있어, 화면은 "가기 전에 확인" 안내를 함께 보여 줍니다.
 
 ### 관리자 (`/admin/bookstores`)

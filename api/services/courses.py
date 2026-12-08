@@ -4,6 +4,9 @@
 곳마다 근거 글 주소(source_url)를 같이 둬서, 화면이 "어디서 보고 골랐는지"를 보여 줄 수 있게 합니다.
 DB 를 부르지 않으므로 비밀 키 없이도 이 주소는 동작합니다.
 
+영어 · 일본어 · 중국어는 미리 적어 둔 번역(data/course_i18n.json)을 덮어씌워 돌려줍니다.
+실행할 때 AI 로 번역하지 않는 까닭: 서버에 AI 키가 없어도 되고, 같은 글이 부를 때마다 다르게 나오지 않습니다.
+
 코스마다 책방 이름 · 지역 · 한 줄 소개(bookstore)도 붙여 줍니다. 앱처럼 책방 목록을 따로 갖지 않은 화면도
 이 주소 하나로 코스를 그릴 수 있게 하려는 것입니다. 책방 요약은 DB 에 처음 넣은 자료(data/bookstores.json,
 번호는 줄 차례 1~10)에서 읽습니다. 책올레 서버에는 아직 DB 비밀 키가 없어서입니다.
@@ -15,6 +18,8 @@ from pathlib import Path
 
 COURSE_FILE = Path(__file__).parent.parent / "data" / "course_places.json"
 BOOKSTORE_FILE = Path(__file__).parent.parent / "data" / "bookstores.json"
+I18N_FILE = Path(__file__).parent.parent / "data" / "course_i18n.json"
+LANGS = ("ko", "en", "ja", "zh")  # ko 는 자료 그대로, 나머지는 번역 자료에서
 SUMMARY_FIELDS = ("title", "area", "one_liner")
 POSITION_FIELDS = ("lat", "lng")  # 위치가 없으면 null
 KINDS = ("구경", "식사")
@@ -46,16 +51,41 @@ def _load() -> list[dict]:
     return json.loads(COURSE_FILE.read_text(encoding="utf-8"))
 
 
-def list_courses(rows: list[dict] | None = None, summaries: dict[int, dict] | None = None) -> list[dict]:
-    """책방 id 차례로 코스 목록. rows · summaries 를 주면 파일 대신 그것을 씁니다(테스트용).
+@lru_cache
+def _i18n() -> dict:
+    return json.loads(I18N_FILE.read_text(encoding="utf-8"))
+
+
+def translate_place(place: dict, lang: str, table: dict) -> dict:
+    """곳 하나를 lang 으로. 한국어 이름은 name_ko 로 늘 남기고, 번역이 없는 칸은 한국어 그대로 둡니다."""
+    words = table.get("places", {}).get(place["name"], {}).get(lang, {})
+    return {**place, "name_ko": place["name"], "name": words.get("name") or place["name"],
+            "note": words.get("note") or place.get("note", "")}
+
+
+def translate_summary(summary: dict, lang: str, table: dict) -> dict:
+    """책방 요약을 lang 으로. 위치 · 번호는 그대로, 한국어 이름은 title_ko 로 남깁니다."""
+    words = table.get("bookstores", {}).get(str(summary["id"]), {}).get(lang, {})
+    translated = {key: words.get(key) or summary.get(key, "") for key in SUMMARY_FIELDS}
+    return {**summary, **translated, "title_ko": summary["title"]}
+
+
+def list_courses(rows: list[dict] | None = None, summaries: dict[int, dict] | None = None,
+                 lang: str = "ko", table: dict | None = None) -> list[dict]:
+    """책방 id 차례로 코스 목록. rows · summaries · table 을 주면 파일 대신 그것을 씁니다(테스트용).
 
     책방 요약을 찾지 못한 코스는 뺍니다(이름 없는 코스를 화면에 내보내지 않으려고).
+    lang 이 ko 면 번역 자료를 보지 않으므로 한국어 글이 그대로 나갑니다.
     """
     rows = _load() if rows is None else rows
     summaries = _summaries() if summaries is None else summaries
-    courses = [
-        {"bookstore_id": row["bookstore_id"], "bookstore": summaries[row["bookstore_id"]], **split_places(row["places"])}
-        for row in rows
-        if row["bookstore_id"] in summaries
-    ]
+    table = ({} if lang == "ko" else _i18n()) if table is None else table
+    courses = []
+    for row in rows:
+        if row["bookstore_id"] not in summaries:
+            continue
+        places = [translate_place(place, lang, table) for place in row["places"]]
+        courses.append({"bookstore_id": row["bookstore_id"],
+                        "bookstore": translate_summary(summaries[row["bookstore_id"]], lang, table),
+                        **split_places(places)})
     return sorted(courses, key=lambda course: course["bookstore_id"])

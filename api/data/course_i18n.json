@@ -1,0 +1,680 @@
+{
+  "places": {
+    "종달리해변": {
+      "en": {
+        "name": "Jongdal-ri Beach",
+        "note": "A village shore that many travel blogs pair with a visit to the bookshop"
+      },
+      "ja": {
+        "name": "終達里（チョンダルリ）の海辺",
+        "note": "本屋と一緒に歩く旅行記が多い村の海辺"
+      },
+      "zh": {
+        "name": "终达里海边",
+        "note": "很多游记里和书店一起散步的村庄海边"
+      }
+    },
+    "성산일출봉": {
+      "en": {
+        "name": "Seongsan Ilchulbong",
+        "note": "A crater rising out of the sea in Seongsan-eup, next to Jongdal-ri"
+      },
+      "ja": {
+        "name": "城山日出峰",
+        "note": "終達里の隣・城山邑にある、海からそびえる噴火口"
+      },
+      "zh": {
+        "name": "城山日出峰",
+        "note": "与终达里相邻的城山邑，耸立在海上的火山口"
+      }
+    },
+    "종달수다뜰": {
+      "en": {
+        "name": "Jongdal Sudatteul",
+        "note": "Korean set meal · braised hairtail"
+      },
+      "ja": {
+        "name": "チョンダル・スダトゥル",
+        "note": "韓定食・タチウオの煮付け"
+      },
+      "zh": {
+        "name": "Jongdal Sudatteul",
+        "note": "韩定食 · 炖带鱼"
+      }
+    },
+    "괜찮은술책": {
+      "en": {
+        "name": "Gwaenchaneun Sulchaek",
+        "note": "Pork noodle soup; an izakaya in the evening"
+      },
+      "ja": {
+        "name": "ケンチャヌン・スルチェク",
+        "note": "コギグクス（豚肉麺）、夜は居酒屋"
+      },
+      "zh": {
+        "name": "Gwaenchaneun Sulchaek",
+        "note": "猪肉面，晚上是居酒屋"
+      }
+    },
+    "쇠소깍": {
+      "en": {
+        "name": "Soesokkak",
+        "note": "A gorge at a river mouth, on Labas Books' list of places near Wimi"
+      },
+      "ja": {
+        "name": "スェソッカク",
+        "note": "ラバブックスがおすすめする為美（ウィミ）周辺の渓谷の河口"
+      },
+      "zh": {
+        "name": "牛沼（Soesokkak）",
+        "note": "Labas Books 推荐的为美附近溪谷河口"
+      }
+    },
+    "무주향": {
+      "en": {
+        "name": "Mujuhyang",
+        "note": "Top-shell porridge · seaweed bibimbap"
+      },
+      "ja": {
+        "name": "ムジュヒャン",
+        "note": "ボマル（巻貝）粥・海藻ビビンバ"
+      },
+      "zh": {
+        "name": "Mujuhyang",
+        "note": "海螺粥 · 海藻拌饭"
+      }
+    },
+    "상희네흑돈숯불구이": {
+      "en": {
+        "name": "Sanghui-ne Black Pork BBQ",
+        "note": "Charcoal-grilled Jeju black pork"
+      },
+      "ja": {
+        "name": "サンヒネ黒豚炭火焼き",
+        "note": "黒豚の炭火焼き"
+      },
+      "zh": {
+        "name": "Sanghui-ne 黑猪炭烤",
+        "note": "炭烤济州黑猪肉"
+      }
+    },
+    "사계해안 · 산방산": {
+      "en": {
+        "name": "Sagye Coast · Sanbangsan",
+        "note": "A shore where Hyeongjeseom islets and Sanbangsan are seen together"
+      },
+      "ja": {
+        "name": "沙渓海岸・山房山",
+        "note": "兄弟島と山房山が一緒に見える海辺"
+      },
+      "zh": {
+        "name": "沙溪海岸 · 山房山",
+        "note": "能同时看到兄弟岛和山房山的海边"
+      }
+    },
+    "사계생활": {
+      "en": {
+        "name": "Sagye Saenghwal",
+        "note": "Café and goods shop in a renovated old farmers' co-op building"
+      },
+      "ja": {
+        "name": "サゲ・センファル",
+        "note": "旧農協の建物を活かしたカフェ兼雑貨店"
+      },
+      "zh": {
+        "name": "Sagye Saenghwal",
+        "note": "由旧农协建筑改造的咖啡馆兼杂货店"
+      }
+    },
+    "사계의시간": {
+      "en": {
+        "name": "Sagye-ui Sigan",
+        "note": "Eel rice bowl, limited to 50 servings a day"
+      },
+      "ja": {
+        "name": "サゲエ・シガン",
+        "note": "うな丼、1日50食限定"
+      },
+      "zh": {
+        "name": "Sagye-ui Sigan",
+        "note": "鳗鱼盖饭，每天限量50份"
+      }
+    },
+    "사계바다 통갈치조림구이": {
+      "en": {
+        "name": "Sagye Bada Whole Hairtail",
+        "note": "Braised and grilled hairtail with a sea view"
+      },
+      "ja": {
+        "name": "サゲパダ 丸ごとタチウオ",
+        "note": "海が見えるタチウオの煮付け・焼き魚"
+      },
+      "zh": {
+        "name": "Sagye Bada 整条带鱼",
+        "note": "能看海的炖带鱼 · 烤带鱼"
+      }
+    },
+    "이중섭거리 · 이중섭미술관": {
+      "en": {
+        "name": "Lee Jung-seop Street · Art Museum",
+        "note": "The street where the bookshop is, where painter Lee Jung-seop once lived"
+      },
+      "ja": {
+        "name": "李仲燮通り・李仲燮美術館",
+        "note": "本屋がある通り、画家・李仲燮（イ・ジュンソプ）が暮らした場所"
+      },
+      "zh": {
+        "name": "李仲燮街 · 李仲燮美术馆",
+        "note": "书店所在的街道，画家李仲燮曾居住的地方"
+      }
+    },
+    "서귀포매일올레시장": {
+      "en": {
+        "name": "Seogwipo Maeil Olle Market",
+        "note": "Food market with omegi rice cakes, tangerine juice and more"
+      },
+      "ja": {
+        "name": "西帰浦毎日オルレ市場",
+        "note": "オメギ餅やみかんジュースなどが並ぶ市場"
+      },
+      "zh": {
+        "name": "西归浦每日偶来市场",
+        "note": "有五梅基糕、橘子汁等小吃的市场"
+      }
+    },
+    "중섭이네식당": {
+      "en": {
+        "name": "Jungseop-ine Sikdang",
+        "note": "Seafood ramyeon; closed Mondays"
+      },
+      "ja": {
+        "name": "チュンソビネ食堂",
+        "note": "海鮮ラーメン、月曜定休"
+      },
+      "zh": {
+        "name": "仲燮家食堂",
+        "note": "海鲜拉面，周一休息"
+      }
+    },
+    "무성향갈치조림": {
+      "en": {
+        "name": "Museonghyang Braised Hairtail",
+        "note": "A 3-minute walk from the Lee Jung-seop Art Museum"
+      },
+      "ja": {
+        "name": "ムソンヒャン タチウオ煮付け",
+        "note": "李仲燮美術館から徒歩3分"
+      },
+      "zh": {
+        "name": "Museonghyang 炖带鱼",
+        "note": "从李仲燮美术馆步行3分钟"
+      }
+    },
+    "함덕해수욕장 · 서우봉": {
+      "en": {
+        "name": "Hamdeok Beach · Seoubong",
+        "note": "A beach close to the bookshop and the oreum (small volcanic hill) beside it"
+      },
+      "ja": {
+        "name": "咸徳海水浴場・犀牛峰",
+        "note": "本屋から近い海と、その隣のオルム（小さな火山）"
+      },
+      "zh": {
+        "name": "咸德海水浴场 · 犀牛峰",
+        "note": "离书店很近的海和旁边的小火山（oreum）"
+      }
+    },
+    "함덕 연옥": {
+      "en": {
+        "name": "Hamdeok Yeonok",
+        "note": "Pot-cooked rice (sotbap)"
+      },
+      "ja": {
+        "name": "咸徳ヨノク",
+        "note": "釜飯（ソッパプ）"
+      },
+      "zh": {
+        "name": "咸德 Yeonok",
+        "note": "石锅饭"
+      }
+    },
+    "해녀김밥 본점": {
+      "en": {
+        "name": "Haenyeo Gimbap (main branch)",
+        "note": "A terrace overlooking the beach"
+      },
+      "ja": {
+        "name": "海女キンパ 本店",
+        "note": "海水浴場が見えるテラス"
+      },
+      "zh": {
+        "name": "海女紫菜包饭 总店",
+        "note": "能看到海水浴场的露台"
+      }
+    },
+    "세화해변": {
+      "en": {
+        "name": "Sehwa Beach",
+        "note": "A shore lined with cafés and restaurants"
+      },
+      "ja": {
+        "name": "細花（セファ）海辺",
+        "note": "カフェや食堂が並ぶ海辺"
+      },
+      "zh": {
+        "name": "细花海边",
+        "note": "咖啡馆和餐厅林立的海边"
+      }
+    },
+    "세화민속오일장": {
+      "en": {
+        "name": "Sehwa Five-day Folk Market",
+        "note": "Held on dates ending in 5 or 0"
+      },
+      "ja": {
+        "name": "細花民俗五日市",
+        "note": "5と0のつく日に開かれる市場"
+      },
+      "zh": {
+        "name": "细花民俗五日集市",
+        "note": "日期尾数为5和0的日子开市"
+      }
+    },
+    "숙자네숟가락젓가락": {
+      "en": {
+        "name": "Sukja-ne Spoon & Chopsticks",
+        "note": "Braised hairtail; a 1-minute walk from the five-day market"
+      },
+      "ja": {
+        "name": "スクジャネ・スッカラクチョッカラク",
+        "note": "タチウオの煮付け、五日市から徒歩1分"
+      },
+      "zh": {
+        "name": "淑子家汤匙筷子",
+        "note": "炖带鱼，从五日集市步行1分钟"
+      }
+    },
+    "오는곳세화": {
+      "en": {
+        "name": "Oneun-got Sehwa",
+        "note": "Black pork braised with kimchi"
+      },
+      "ja": {
+        "name": "オヌンゴッ細花",
+        "note": "黒豚のキムチ蒸し煮"
+      },
+      "zh": {
+        "name": "Oneun-got 细花",
+        "note": "黑猪泡菜焖肉"
+      }
+    },
+    "위미동백나무군락": {
+      "en": {
+        "name": "Wimi Camellia Grove",
+        "note": "A stone-walled forest path where camellias bloom in winter"
+      },
+      "ja": {
+        "name": "為美（ウィミ）椿群落",
+        "note": "冬に椿が咲く石垣の小道の森"
+      },
+      "zh": {
+        "name": "为美山茶树群落",
+        "note": "冬天山茶花盛开的石墙小路树林"
+      }
+    },
+    "동박낭": {
+      "en": {
+        "name": "Dongbaknang",
+        "note": "A café with a camellia forest view"
+      },
+      "ja": {
+        "name": "トンバンナン",
+        "note": "椿の森の景色のカフェ"
+      },
+      "zh": {
+        "name": "Dongbaknang",
+        "note": "山茶树林景观咖啡馆"
+      }
+    },
+    "위미국밥": {
+      "en": {
+        "name": "Wimi Gukbap",
+        "note": "Rice soup · hangover soup, on the same street as the bookshop"
+      },
+      "ja": {
+        "name": "為美クッパ",
+        "note": "クッパ・ヘジャンクッ、本屋と同じ為美中央路"
+      },
+      "zh": {
+        "name": "为美汤饭",
+        "note": "汤饭 · 醒酒汤，和书店在同一条街"
+      }
+    },
+    "저지오름": {
+      "en": {
+        "name": "Jeoji Oreum",
+        "note": "A village oreum (small volcanic hill); the short trail takes about 20 minutes"
+      },
+      "ja": {
+        "name": "楮旨（チョジ）オルム",
+        "note": "短いコースなら20分ほどで歩ける村のオルム（小さな火山）"
+      },
+      "zh": {
+        "name": "楮旨岳（Jeoji Oreum）",
+        "note": "短路线步行约20分钟的村庄小火山"
+      }
+    },
+    "유동룡미술관": {
+      "en": {
+        "name": "Itami Jun Museum (Yoo Dong-ryong)",
+        "note": "Museum of the architect Itami Jun in Jeoji-ri"
+      },
+      "ja": {
+        "name": "ユ・ドンリョン美術館（伊丹潤）",
+        "note": "楮旨里にある建築家・伊丹潤の美術館"
+      },
+      "zh": {
+        "name": "庾东龙美术馆（伊丹润）",
+        "note": "位于楮旨里的建筑师伊丹润的美术馆"
+      }
+    },
+    "저지해장국": {
+      "en": {
+        "name": "Jeoji Haejangguk",
+        "note": "Right in front of Jeoji Oreum; hangover soup · beef tripe soup"
+      },
+      "ja": {
+        "name": "楮旨ヘジャンクッ",
+        "note": "楮旨オルムのすぐ前、ヘジャンクッ・ネジャンタン"
+      },
+      "zh": {
+        "name": "楮旨醒酒汤",
+        "note": "就在楮旨岳前，醒酒汤 · 内脏汤"
+      }
+    },
+    "저지오름반점": {
+      "en": {
+        "name": "Jeoji Oreum Banjeom",
+        "note": "Black pork jajangmyeon · sweet and sour pork"
+      },
+      "ja": {
+        "name": "楮旨オルム飯店",
+        "note": "黒豚ジャージャー麺・酢豚"
+      },
+      "zh": {
+        "name": "楮旨岳饭店",
+        "note": "黑猪炸酱面 · 糖醋肉"
+      }
+    },
+    "화순금모래해변": {
+      "en": {
+        "name": "Hwasun Golden Sand Beach",
+        "note": "The village beach of Hwasun-ri"
+      },
+      "ja": {
+        "name": "和順金砂海辺",
+        "note": "和順里の村の海辺"
+      },
+      "zh": {
+        "name": "和顺金沙海边",
+        "note": "和顺里的村庄海边"
+      }
+    },
+    "안덕계곡": {
+      "en": {
+        "name": "Andeok Valley",
+        "note": "A valley walking trail through the forest"
+      },
+      "ja": {
+        "name": "安徳渓谷",
+        "note": "森の間を流れる渓谷の散歩道"
+      },
+      "zh": {
+        "name": "安德溪谷",
+        "note": "穿过树林的溪谷散步道"
+      }
+    },
+    "새물국수": {
+      "en": {
+        "name": "Saemul Guksu",
+        "note": "Pork noodle soup in front of Hwasun Golden Sand Beach"
+      },
+      "ja": {
+        "name": "セムルククス",
+        "note": "和順金砂海辺の前のコギグクス（豚肉麺）"
+      },
+      "zh": {
+        "name": "Saemul 面馆",
+        "note": "和顺金沙海边前的猪肉面"
+      }
+    },
+    "화순한가네식당": {
+      "en": {
+        "name": "Hwasun Hangane Sikdang",
+        "note": "Black pork kimchi stew · dombae-gogi (sliced boiled pork)"
+      },
+      "ja": {
+        "name": "和順ハンガネ食堂",
+        "note": "黒豚キムチチゲ・トムベコギ（茹で豚）"
+      },
+      "zh": {
+        "name": "和顺韩家食堂",
+        "note": "黑猪泡菜汤 · 砧板肉"
+      }
+    },
+    "모슬포항": {
+      "en": {
+        "name": "Moseulpo Port",
+        "note": "A port famous for winter yellowtail; ferries to Marado leave here"
+      },
+      "ja": {
+        "name": "摹瑟浦（モスルポ）港",
+        "note": "冬のブリで有名な港、馬羅島行きの船が出る"
+      },
+      "zh": {
+        "name": "摹瑟浦港",
+        "note": "以冬季鰤鱼闻名的港口，前往马罗岛的船从这里出发"
+      }
+    },
+    "덕승식당": {
+      "en": {
+        "name": "Deokseung Sikdang",
+        "note": "Raw mackerel · cold raw-fish soup, on Hamohanggu-ro"
+      },
+      "ja": {
+        "name": "徳勝食堂",
+        "note": "サバの刺身・ムルフェ（冷たい刺身スープ）"
+      },
+      "zh": {
+        "name": "德胜食堂",
+        "note": "青花鱼生鱼片 · 冷鱼汤"
+      }
+    },
+    "미영이네식당": {
+      "en": {
+        "name": "Miyeong-ine Sikdang",
+        "note": "Raw mackerel; closed Wednesdays"
+      },
+      "ja": {
+        "name": "ミヨンイネ食堂",
+        "note": "サバの刺身、水曜定休"
+      },
+      "zh": {
+        "name": "美英家食堂",
+        "note": "青花鱼生鱼片，周三休息"
+      }
+    }
+  },
+  "bookstores": {
+    "1": {
+      "en": {
+        "title": "Sosimhan Bookstore",
+        "area": "Jeju City",
+        "one_liner": "Neighborhood bookshop in Jongdal-ri, Gujwa-eup"
+      },
+      "ja": {
+        "title": "ソシムハン書店",
+        "area": "済州市",
+        "one_liner": "旧左邑終達里の町の本屋"
+      },
+      "zh": {
+        "title": "小心书店",
+        "area": "济州市",
+        "one_liner": "旧左邑终达里的社区书店"
+      }
+    },
+    "2": {
+      "en": {
+        "title": "Labas Books",
+        "area": "Seogwipo City",
+        "one_liner": "Neighborhood bookshop in Wimi-ri, Namwon-eup"
+      },
+      "ja": {
+        "title": "ラバブックス",
+        "area": "西帰浦市",
+        "one_liner": "南元邑為美里の町の本屋"
+      },
+      "zh": {
+        "title": "Labas Books",
+        "area": "西归浦市",
+        "one_liner": "南元邑为美里的社区书店"
+      }
+    },
+    "3": {
+      "en": {
+        "title": "Eotteon Baram",
+        "area": "Seogwipo City",
+        "one_liner": "Picture-book shop in Sagye-ri, Andeok-myeon"
+      },
+      "ja": {
+        "title": "オットンパラム",
+        "area": "西帰浦市",
+        "one_liner": "安徳面沙渓里の絵本の本屋"
+      },
+      "zh": {
+        "title": "Eotteon Baram 绘本书店",
+        "area": "西归浦市",
+        "one_liner": "安德面沙溪里的绘本书店"
+      }
+    },
+    "4": {
+      "en": {
+        "title": "Sai Seoga",
+        "area": "Seogwipo City",
+        "one_liner": "Book café and book stay on Ijungseop-ro"
+      },
+      "ja": {
+        "title": "サイソガ",
+        "area": "西帰浦市",
+        "one_liner": "李仲燮路のブックカフェ兼ブックステイ"
+      },
+      "zh": {
+        "title": "Sai Seoga",
+        "area": "西归浦市",
+        "one_liner": "李仲燮路的书咖兼书宿"
+      }
+    },
+    "5": {
+      "en": {
+        "title": "Manchun Bookstore",
+        "area": "Jeju City",
+        "one_liner": "White shop No. 1 and red-brick shop No. 2 in Hamdeok"
+      },
+      "ja": {
+        "title": "晩春（マンチュン）書店",
+        "area": "済州市",
+        "one_liner": "咸徳の白い1号店と赤レンガの2号店"
+      },
+      "zh": {
+        "title": "晚春书店",
+        "area": "济州市",
+        "one_liner": "咸德的白色1号店和红砖2号店"
+      }
+    },
+    "6": {
+      "en": {
+        "title": "Bookshop Mago",
+        "area": "Jeju City",
+        "one_liner": "Neighborhood bookshop in Sehwa-ri, Gujwa-eup"
+      },
+      "ja": {
+        "title": "本屋マゴ",
+        "area": "済州市",
+        "one_liner": "旧左邑細花里の町の本屋"
+      },
+      "zh": {
+        "title": "Mago 书店",
+        "area": "济州市",
+        "one_liner": "旧左邑细花里的社区书店"
+      }
+    },
+    "7": {
+      "en": {
+        "title": "Book Time",
+        "area": "Seogwipo City",
+        "one_liner": "Bookshop that moved to Wimi-ri, Namwon-eup"
+      },
+      "ja": {
+        "title": "ブックタイム",
+        "area": "西帰浦市",
+        "one_liner": "南元邑為美里に移ってきた本屋"
+      },
+      "zh": {
+        "title": "Book Time",
+        "area": "西归浦市",
+        "one_liner": "搬到南元邑为美里的书店"
+      }
+    },
+    "8": {
+      "en": {
+        "title": "Bookshop Sorisomun",
+        "area": "Jeju City",
+        "one_liner": "Bookshop with separate rooms in Jeoji-ri, Hangyeong-myeon"
+      },
+      "ja": {
+        "title": "本屋ソリソムン",
+        "area": "済州市",
+        "one_liner": "翰京面楮旨里の、部屋に分かれた本屋"
+      },
+      "zh": {
+        "title": "Sorisomun 书店",
+        "area": "济州市",
+        "one_liner": "翰京面楮旨里分成多个房间的书店"
+      }
+    },
+    "9": {
+      "en": {
+        "title": "Rural Bookshop Wandukong",
+        "area": "Seogwipo City",
+        "one_liner": "Rural bookshop in Hwasun-ri, Andeok-myeon"
+      },
+      "ja": {
+        "title": "農村本屋ワンドゥコン",
+        "area": "西帰浦市",
+        "one_liner": "安徳面和順里の農村の本屋"
+      },
+      "zh": {
+        "title": "农村书店 豌豆",
+        "area": "西归浦市",
+        "one_liner": "安德面和顺里的农村书店"
+      }
+    },
+    "10": {
+      "en": {
+        "title": "Another Page",
+        "area": "Seogwipo City",
+        "one_liner": "Independent bookshop in Daejeong-eup"
+      },
+      "ja": {
+        "title": "アナザーページ",
+        "area": "西帰浦市",
+        "one_liner": "大静邑の独立書店"
+      },
+      "zh": {
+        "title": "Another Page",
+        "area": "西归浦市",
+        "one_liner": "大静邑的独立书店"
+      }
+    }
+  }
+}

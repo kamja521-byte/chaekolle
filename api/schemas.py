@@ -378,6 +378,7 @@ class CoursePlace(BaseModel):
     """하루 코스에서 책방과 함께 들르는 곳 한 곳. kind 는 "구경"(오전) 또는 "식사"(점심)."""
     kind: Literal["구경", "식사"]
     name: str
+    name_ko: str = ""  # 언어와 상관없이 늘 한국어 이름(간판 · 지도 검색용)
     note: str = ""
     source_url: str | None = None  # 이 곳을 고를 때 근거로 삼은 글. 큰 바닷가 · 오름처럼 누구나 아는 곳은 null
 
@@ -386,6 +387,7 @@ class CourseBookstore(BaseModel):
     """코스에 붙는 책방 요약. 책방 목록을 따로 갖지 않은 화면(앱)이 코스를 그릴 때 씁니다."""
     id: int
     title: str
+    title_ko: str = ""  # 언어와 상관없이 늘 한국어 이름(간판 · 지도 검색용)
     area: str = ""
     one_liner: str = ""
     lat: float | None = None  # 책방 위치. 아직 모르면 null

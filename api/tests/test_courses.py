@@ -32,6 +32,44 @@ def test_course_without_bookstore_summary_is_dropped():
     assert [c["bookstore_id"] for c in courses.list_courses(rows, SUMMARIES)] == [1]
 
 
+def test_translation_overrides_text_and_keeps_korean_name():
+    table = {"places": {"바다": {"en": {"name": "Sea", "note": "Blue"}}},
+             "bookstores": {"1": {"en": {"title": "Ga", "area": "Jeju City", "one_liner": "One"}}}}
+    rows = [{"bookstore_id": 1, "places": [
+        {"kind": "구경", "name": "바다", "note": "파랑", "source_url": None},
+        {"kind": "식사", "name": "국수집", "note": "고기국수", "source_url": None},  # 번역이 없는 곳
+    ]}]
+    course = courses.list_courses(rows, SUMMARIES, lang="en", table=table)[0]
+    assert course["bookstore"]["title"] == "Ga" and course["bookstore"]["title_ko"] == "가"
+    assert course["bookstore"]["area"] == "Jeju City"
+    assert course["sights"][0] == {"kind": "구경", "name": "Sea", "name_ko": "바다", "note": "Blue", "source_url": None}
+    # 번역이 빠지면 한국어 그대로 — 빈 칸으로 나가지 않게
+    assert course["meals"][0]["name"] == "국수집" and course["meals"][0]["note"] == "고기국수"
+
+
+def test_real_translations_cover_every_place_and_bookstore():
+    """번역 자료가 빠지거나 이름이 어긋나면(코스 자료의 이름을 고쳤는데 번역 쪽을 안 고친 경우) 잡습니다."""
+    table = json.loads(courses.I18N_FILE.read_text(encoding="utf-8"))
+    names = {p["name"] for row in courses._load() for p in row["places"]}
+    assert set(table["places"]) == names
+    assert set(table["bookstores"]) == {str(i) for i in courses._summaries()}
+    for entry in [*table["places"].values(), *table["bookstores"].values()]:
+        for lang in courses.LANGS[1:]:
+            assert all(value.strip() for value in entry[lang].values()), entry
+
+
+def test_courses_in_english_japanese_chinese(client):
+    for lang, title in [("en", "Sosimhan Bookstore"), ("ja", "ソシムハン書店"), ("zh", "小心书店")]:
+        first = client.get(f"/courses?lang={lang}").json()[0]
+        assert first["bookstore"]["title"] == title and first["bookstore"]["title_ko"] == "소심한책방"
+        assert first["sights"][0]["name_ko"] == "종달리해변" and first["sights"][0]["name"] != "종달리해변"
+        assert first["sights"][0]["kind"] == "구경"  # 칸을 나누는 열쇠는 언어와 상관없이 그대로
+
+
+def test_courses_unknown_language_is_422(client):
+    assert client.get("/courses?lang=fr").status_code == 422
+
+
 def test_bookstore_summaries_number_rows_from_one():
     summaries = courses.bookstore_summaries([
         {"title": "가", "area": "제주시", "one_liner": "하나", "overview": "긴 글", "lat": 33.5, "lng": 126.9},
@@ -58,10 +96,10 @@ def test_courses_address_needs_no_login_or_db(client):
     assert len(body) == 10
     first = body[0]
     assert first["bookstore_id"] == 1
-    assert first["bookstore"] == {"id": 1, "title": "소심한책방", "area": "제주시", "one_liner": "구좌읍 종달리의 동네 책방",
-                                  "lat": 33.49149, "lng": 126.90311}
+    assert first["bookstore"] == {"id": 1, "title": "소심한책방", "title_ko": "소심한책방", "area": "제주시",
+                                  "one_liner": "구좌읍 종달리의 동네 책방", "lat": 33.49149, "lng": 126.90311}
     assert [p["name"] for p in first["sights"]] == ["종달리해변", "성산일출봉"]
-    assert first["meals"][0] == {"kind": "식사", "name": "종달수다뜰", "note": "한정식 · 갈치조림",
+    assert first["meals"][0] == {"kind": "식사", "name": "종달수다뜰", "name_ko": "종달수다뜰", "note": "한정식 · 갈치조림",
                                  "source_url": "https://www.diningcode.com/profile.php?rid=eFFYEUWTBXlw"}
 
 
