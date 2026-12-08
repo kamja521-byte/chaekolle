@@ -31,6 +31,13 @@ class CourseScreen extends StatelessWidget {
               const _Header(),
               const SizedBox(height: 20),
               ..._body(context),
+              const SizedBox(height: 16),
+              // 불러오는 중 · 오류일 때도 늘 보이도록 상태와 상관없이 맨 아래에 둡니다.
+              const Text(
+                Brand.footerNote,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: AppColors.muted),
+              ),
             ],
           ),
         ),

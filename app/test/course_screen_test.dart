@@ -36,6 +36,7 @@ void main() {
 
     // 지도 버튼: 위치가 있는 책방은 카카오맵 핀, 없는 책방은 네이버 검색
     expect(find.text(CourseText.mapLink), findsNWidgets(2));
+    expect(find.text(Brand.footerNote), findsOneWidget);
     await tester.tap(find.text(CourseText.mapLink).first);
     await tester.tap(find.text(CourseText.mapLink).last);
     await tester.pump();

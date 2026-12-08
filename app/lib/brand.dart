@@ -2,6 +2,8 @@
 
 class Brand {
   static const name = '책올레';
+  // 수업에서 만든 결과물이라 실제 서비스로 오해하지 않게 화면 아래에 알립니다.
+  static const footerNote = '이 서비스는 학습용 결과물입니다.';
 }
 
 class CourseText {
