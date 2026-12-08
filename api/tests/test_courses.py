@@ -33,8 +33,12 @@ def test_course_without_bookstore_summary_is_dropped():
 
 
 def test_bookstore_summaries_number_rows_from_one():
-    summaries = courses.bookstore_summaries([{"title": "가", "area": "제주시", "one_liner": "하나", "overview": "긴 글"}])
-    assert summaries == {1: {"id": 1, "title": "가", "area": "제주시", "one_liner": "하나"}}
+    summaries = courses.bookstore_summaries([
+        {"title": "가", "area": "제주시", "one_liner": "하나", "overview": "긴 글", "lat": 33.5, "lng": 126.9},
+        {"title": "나", "area": "서귀포시", "one_liner": "둘"},
+    ])
+    assert summaries[1] == {"id": 1, "title": "가", "area": "제주시", "one_liner": "하나", "lat": 33.5, "lng": 126.9}
+    assert summaries[2]["lat"] is None and summaries[2]["lng"] is None  # 위치를 모르면 null
 
 
 def test_real_data_every_bookstore_has_a_meal_and_valid_fields():
@@ -54,7 +58,18 @@ def test_courses_address_needs_no_login_or_db(client):
     assert len(body) == 10
     first = body[0]
     assert first["bookstore_id"] == 1
-    assert first["bookstore"] == {"id": 1, "title": "소심한책방", "area": "제주시", "one_liner": "구좌읍 종달리의 동네 책방"}
+    assert first["bookstore"] == {"id": 1, "title": "소심한책방", "area": "제주시", "one_liner": "구좌읍 종달리의 동네 책방",
+                                  "lat": 33.49149, "lng": 126.90311}
     assert [p["name"] for p in first["sights"]] == ["종달리해변", "성산일출봉"]
     assert first["meals"][0] == {"kind": "식사", "name": "종달수다뜰", "note": "한정식 · 갈치조림",
                                  "source_url": "https://www.diningcode.com/profile.php?rid=eFFYEUWTBXlw"}
+
+
+def test_bookstore_positions_are_inside_jeju():
+    """좌표를 손으로 옮겨 적다 위도 · 경도를 바꿔 쓰거나 자리를 틀리면 잡아냅니다. 둘 다 있거나 둘 다 없어야 합니다."""
+    rows = json.loads(BOOKSTORES.read_text(encoding="utf-8"))
+    for row in rows:
+        lat, lng = row.get("lat"), row.get("lng")
+        assert (lat is None) == (lng is None), row["title"]
+        if lat is not None:
+            assert 33.1 <= lat <= 33.6 and 126.1 <= lng <= 127.0, row["title"]

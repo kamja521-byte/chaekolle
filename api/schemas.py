@@ -388,6 +388,8 @@ class CourseBookstore(BaseModel):
     title: str
     area: str = ""
     one_liner: str = ""
+    lat: float | None = None  # 책방 위치. 아직 모르면 null
+    lng: float | None = None
 
 
 class BookstoreCourse(BaseModel):

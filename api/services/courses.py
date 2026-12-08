@@ -16,6 +16,7 @@ from pathlib import Path
 COURSE_FILE = Path(__file__).parent.parent / "data" / "course_places.json"
 BOOKSTORE_FILE = Path(__file__).parent.parent / "data" / "bookstores.json"
 SUMMARY_FIELDS = ("title", "area", "one_liner")
+POSITION_FIELDS = ("lat", "lng")  # 위치가 없으면 null
 KINDS = ("구경", "식사")
 
 
@@ -28,8 +29,9 @@ def split_places(places: list[dict]) -> dict:
 
 
 def bookstore_summaries(rows: list[dict]) -> dict[int, dict]:
-    """책방 자료 줄 차례(1부터)를 번호로 삼아 {번호: {id, title, area, one_liner}} 를 만듭니다."""
-    return {index: {"id": index, **{key: row.get(key, "") for key in SUMMARY_FIELDS}}
+    """책방 자료 줄 차례(1부터)를 번호로 삼아 {번호: {id, title, area, one_liner, lat, lng}} 를 만듭니다."""
+    return {index: {"id": index, **{key: row.get(key, "") for key in SUMMARY_FIELDS},
+                    **{key: row.get(key) for key in POSITION_FIELDS}}
             for index, row in enumerate(rows, start=1)}
 
 
