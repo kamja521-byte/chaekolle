@@ -1,30 +1,24 @@
-// 코스 화면(/course)의 계산: 같은 지역 · 같은 테마의 책방을 하루 코스로 잇습니다.
-// 위치(lat · lng)가 아직 없어 거리로 순서를 정할 수 없습니다. 그래서 "같은 지역"으로 동선을 좁히고,
-// 순서는 데이터 차례를 따릅니다. 위치가 생기면 가까운 순서로 바꾸는 곳이 여기입니다.
-import { collectThemes } from "./explore";
+// 코스 화면(/course)의 계산: 책방 하나를 중심으로 한 하루 코스.
+// 책방은 오래 머무는 곳이라 하루에 한 곳만 넣고, 그 둘레에서 오전에 구경하고 점심을 먹은 뒤 오후에 책방에 갑니다.
+// 책방이 대부분 10~11시에 열어서 책방을 오후에 둡니다.
+import type { CoursePlace } from "./course-places";
 import type { Spot } from "./types";
 
-// 하루에 들르는 곳은 세 곳까지. 책방은 오래 머무는 곳이라 더 넣으면 하루가 빠듯합니다.
-export const COURSE_SLOTS = ["오전", "점심 뒤", "오후"] as const;
+export type DayCourse = {
+  id: string;
+  bookstore: Spot;
+  sights: CoursePlace[]; // 오전: 근처 구경할 곳
+  meals: CoursePlace[]; // 점심: 근처 식당
+};
 
-export type CourseStop = { slot: (typeof COURSE_SLOTS)[number]; spot: Spot };
-export type Course = { id: string; area: string; theme: string; stops: CourseStop[] };
-
-export function buildCourses(spots: readonly Spot[]): Course[] {
-  const areas = [...new Set(spots.map((spot) => spot.area))];
-  const themes = collectThemes(spots);
-  const courses: Course[] = [];
-  for (const area of areas) {
-    for (const theme of themes) {
-      const matched = spots.filter((spot) => spot.area === area && spot.theme_tags.includes(theme));
-      if (matched.length < 2) continue; // 한 곳뿐이면 "코스"가 아니라 그냥 한 곳이라 뺍니다
-      courses.push({
-        id: `${area}-${theme}`,
-        area,
-        theme,
-        stops: matched.slice(0, COURSE_SLOTS.length).map((spot, index) => ({ slot: COURSE_SLOTS[index], spot })),
-      });
-    }
-  }
-  return courses;
+export function buildDayCourses(spots: readonly Spot[], places: Record<number, CoursePlace[]>): DayCourse[] {
+  return spots.map((bookstore) => {
+    const near = places[bookstore.id] ?? []; // 근처 정보가 아직 없는 책방도 코스에서 빼지 않습니다
+    return {
+      id: `day-${bookstore.id}`,
+      bookstore,
+      sights: near.filter((place) => place.kind === "구경"),
+      meals: near.filter((place) => place.kind === "식사"),
+    };
+  });
 }
