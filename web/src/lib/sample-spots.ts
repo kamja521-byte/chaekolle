@@ -158,8 +158,9 @@ export const SAMPLE_SPOTS: Spot[] = [
     address: "제주특별자치도 제주시 한경면 저지동길 8-31",
     lat: null,
     lng: null,
-    image_url: null,
-    image_credit: null,
+    // 책방 로고는 책방에 허락받아 사용자가 보내 준 것(2026-12-08). 동그란 로고가 잘리지 않게 좌우에 바탕색을 채움
+    image_url: "/spots/sorisomoon.webp",
+    image_credit: "책방 소리소문 제공",
     image_source_url: null,
     overview: "제주 서쪽 한경면 저지리에 있는 책방입니다. 상명리에서 지금 자리로 옮겼고, 여러 방으로 나뉜 공간에 필사 자리가 있다고 소개됩니다. 방문 전에 책방 SNS 나 전화로 영업 여부를 꼭 확인해 주세요.",
     one_liner: "한경면 저지리의 방이 나뉜 책방",
