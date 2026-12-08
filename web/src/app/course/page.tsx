@@ -1,16 +1,23 @@
+"use client";
+
 // 코스 화면(/course): 책방 하나를 중심으로 한 하루 코스들.
 // 코스마다 오전(근처 구경) → 점심(근처 식당) → 오후(책방) 순서로 보여 줍니다.
-// 코스를 만드는 계산은 lib/course.ts, 근처 곳 자료는 lib/course-places.ts 에 있습니다.
+// 근처 곳은 서버(/courses)에서 불러오고(hooks/useCourses), 책방과 짝짓는 계산은 lib/course.ts 에 있습니다.
+// 서버가 꺼져 있어도 책방 칸은 보이고, 근처 곳 자리에 오류 안내와 "다시 시도"가 나옵니다.
 import Link from "next/link";
+import { useCourses } from "@/hooks/useCourses";
 import { COURSE } from "@/lib/brand";
 import { buildDayCourses } from "@/lib/course";
-import { COURSE_PLACES, type CoursePlace } from "@/lib/course-places";
 import { SAMPLE_SPOTS } from "@/lib/sample-spots";
+import type { CoursePlace } from "@/lib/types";
 
-const COURSES = buildDayCourses(SAMPLE_SPOTS, COURSE_PLACES);
+// 근처 곳 칸에 들어갈 내용: 불러오는 중 / 못 불러옴 / 없음 / 목록
+type PlaceState = { loading: boolean; failed: boolean };
 
 // 오전 · 점심 칸의 곳 목록. 근거 글이 있으면 작은 링크로 달아 사용자가 직접 확인할 수 있게 합니다.
-function PlaceList({ places }: { places: CoursePlace[] }) {
+function PlaceList({ places, state }: { places: CoursePlace[]; state: PlaceState }) {
+  if (state.loading) return <p className="text-sm text-muted">{COURSE.loading}</p>;
+  if (state.failed) return <p className="text-sm text-muted">{COURSE.loadFailed}</p>;
   if (places.length === 0) return <p className="text-sm text-muted">{COURSE.noPlaces}</p>;
   return (
     <ul className="space-y-1">
@@ -52,6 +59,10 @@ function Step({ number, label, children }: { number: number; label: string; chil
 }
 
 export default function CoursePage() {
+  const { courses, loading, error, retry } = useCourses();
+  const dayCourses = buildDayCourses(SAMPLE_SPOTS, courses ?? []);
+  const state: PlaceState = { loading, failed: error !== null };
+
   return (
     <div className="space-y-8">
       <header className="space-y-2">
@@ -60,21 +71,32 @@ export default function CoursePage() {
         <p className="rounded-card bg-sand px-4 py-3 text-sm text-muted">{COURSE.notice}</p>
       </header>
 
-      {COURSES.length === 0 ? (
+      {error && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 text-sm">
+          <span>
+            {COURSE.loadFailed} {error}
+          </span>
+          <button type="button" onClick={retry} className="rounded-pill bg-primary px-3 py-1 font-semibold text-surface">
+            {COURSE.retry}
+          </button>
+        </div>
+      )}
+
+      {dayCourses.length === 0 ? (
         <p className="rounded-card border border-line bg-surface p-8 text-center text-muted">{COURSE.empty}</p>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
-          {COURSES.map((course) => (
+          {dayCourses.map((course) => (
             <li key={course.id}>
               <article className="h-full space-y-4 rounded-card border border-line bg-surface p-5">
                 <h2 className="text-lg font-bold">{COURSE.name(course.bookstore.title)}</h2>
                 {/* 하루의 순서가 의미 있으므로 번호 목록(ol)으로 씁니다. */}
                 <ol className="space-y-4">
                   <Step number={1} label={COURSE.slots.sights}>
-                    <PlaceList places={course.sights} />
+                    <PlaceList places={course.sights} state={state} />
                   </Step>
                   <Step number={2} label={COURSE.slots.meals}>
-                    <PlaceList places={course.meals} />
+                    <PlaceList places={course.meals} state={state} />
                   </Step>
                   <Step number={3} label={COURSE.slots.bookstore}>
                     <Link href={`/spots/${course.bookstore.id}`} className="font-bold underline-offset-4 hover:underline">

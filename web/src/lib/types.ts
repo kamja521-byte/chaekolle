@@ -51,3 +51,11 @@ export type BookstoreBody = Partial<{
   image_source_url: string | null;
   instagram_url: string | null;
 }>;
+
+// ---------------------------------------------------------------- 하루 한 책방 코스 (docs/api.md "GET /courses")
+
+/** 책방과 함께 들르는 곳. kind 가 "구경"이면 오전, "식사"면 점심. source_url 은 고를 때 근거로 삼은 글. */
+export type CoursePlace = { kind: "구경" | "식사"; name: string; note: string; source_url: string | null };
+
+/** 서버가 주는 책방 하나의 하루 코스 자료. 책방 정보는 bookstore_id 로 찾습니다. */
+export type BookstoreCourse = { bookstore_id: number; sights: CoursePlace[]; meals: CoursePlace[] };
