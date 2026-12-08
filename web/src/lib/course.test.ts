@@ -5,7 +5,7 @@ import type { BookstoreCourse, CoursePlace } from "./types";
 
 const sight = (name: string): CoursePlace => ({ kind: "구경", name, note: "", source_url: null });
 const meal = (name: string): CoursePlace => ({ kind: "식사", name, note: "", source_url: null });
-const summary = (id: number) => ({ id, title: `책방 ${id}`, area: "제주시", one_liner: "" });
+const summary = (id: number) => ({ id, title: `책방 ${id}`, area: "제주시", one_liner: "", lat: null, lng: null });
 
 describe("buildDayCourses", () => {
   it("서버 자료를 bookstore_id 로 책방과 짝지어, 책방 차례로 하루 코스를 만듭니다", () => {

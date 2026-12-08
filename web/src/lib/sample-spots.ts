@@ -16,8 +16,9 @@ export const SAMPLE_SPOTS: Spot[] = [
     category: "독립서점",
     area: "제주시",
     address: "제주특별자치도 제주시 구좌읍 종달동길 29-6 (종달리)",
-    lat: null,
-    lng: null,
+    // 위치는 사용자가 휴대폰 지도 앱에서 핀을 눌러 확인한 값(2026-12-08)
+    lat: 33.49149,
+    lng: 126.90311,
     // 사진은 책방에 허락받아 사용자가 보내 준 것(2026-12-08). 카드 비율(4:3)에 맞춰 위아래를 조금 자름
     image_url: "/spots/sosim.webp",
     image_credit: "소심한책방 제공",

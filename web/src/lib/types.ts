@@ -59,7 +59,14 @@ export type CoursePlace = { kind: "구경" | "식사"; name: string; note: strin
 
 /** 서버가 주는 책방 하나의 하루 코스 자료. 책방 정보는 bookstore_id 로 찾습니다. */
 /** 코스에 붙는 책방 요약. 웹은 책방 자료(sample-spots)를 따로 갖고 있어 bookstore_id 로 짝짓고, 앱은 이것을 씁니다. */
-export type CourseBookstore = { id: number; title: string; area: string; one_liner: string };
+export type CourseBookstore = {
+  id: number;
+  title: string;
+  area: string;
+  one_liner: string;
+  lat: number | null; // 책방 위치. 아직 모르면 null
+  lng: number | null;
+};
 
 export type BookstoreCourse = {
   bookstore_id: number;

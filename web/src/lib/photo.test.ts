@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { instagramUrl, mapSearchUrl, photoCredit } from "./photo";
+import { hasJejuPosition, instagramUrl, mapSearchUrl, mapUrl, photoCredit } from "./photo";
 import { makeSpot } from "./testSpots";
 
 describe("photoCredit", () => {
@@ -54,5 +54,24 @@ describe("instagramUrl", () => {
     expect(instagramUrl(makeSpot(1, { instagram_url: null }))).toBeNull();
     expect(instagramUrl(makeSpot(1, { instagram_url: "https://evil.example/instagram.com/" }))).toBeNull();
     expect(instagramUrl(makeSpot(1, { instagram_url: "javascript:alert(1)" }))).toBeNull();
+  });
+});
+
+describe("mapUrl", () => {
+  it("제주 안의 위치가 있으면 그 자리에 핀을 꽂은 카카오맵 주소", () => {
+    const spot = makeSpot(1, { title: "소심한책방", area: "제주시", lat: 33.49149, lng: 126.90311 });
+    expect(mapUrl(spot)).toBe(`https://map.kakao.com/link/map/${encodeURIComponent("소심한책방")},33.49149,126.90311`);
+  });
+
+  it("위치가 없으면 이름 검색으로 돌아갑니다", () => {
+    const spot = makeSpot(1, { title: "라바북스", area: "서귀포시", lat: null, lng: null });
+    expect(mapUrl(spot)).toBe(mapSearchUrl(spot));
+  });
+
+  it("위도와 경도를 바꿔 적었거나 제주 밖이면 믿지 않고 이름 검색을 씁니다", () => {
+    expect(hasJejuPosition({ lat: 126.90311, lng: 33.49149 })).toBe(false);
+    expect(hasJejuPosition({ lat: 37.5665, lng: 126.978 })).toBe(false); // 서울
+    expect(hasJejuPosition({ lat: 33.49149, lng: null })).toBe(false);
+    expect(hasJejuPosition({ lat: 33.24, lng: 126.56 })).toBe(true); // 서귀포
   });
 });

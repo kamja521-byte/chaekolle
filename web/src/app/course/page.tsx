@@ -6,8 +6,9 @@
 // 서버가 꺼져 있어도 책방 칸은 보이고, 근처 곳 자리에 오류 안내와 "다시 시도"가 나옵니다.
 import Link from "next/link";
 import { useCourses } from "@/hooks/useCourses";
-import { COURSE } from "@/lib/brand";
+import { BRAND, COURSE } from "@/lib/brand";
 import { buildDayCourses } from "@/lib/course";
+import { mapUrl } from "@/lib/photo";
 import { SAMPLE_SPOTS } from "@/lib/sample-spots";
 import type { CoursePlace } from "@/lib/types";
 
@@ -103,6 +104,15 @@ export default function CoursePage() {
                       {course.bookstore.title}
                     </Link>
                     <p className="text-sm text-muted">{course.bookstore.one_liner}</p>
+                    {/* 위치가 있으면 핀, 없으면 이름 검색(lib/photo.ts 의 mapUrl) */}
+                    <a
+                      href={mapUrl(course.bookstore)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block text-xs font-semibold text-secondary underline underline-offset-2"
+                    >
+                      {BRAND.spotMapLink}
+                    </a>
                   </Step>
                 </ol>
               </article>

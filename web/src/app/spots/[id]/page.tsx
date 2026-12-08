@@ -8,7 +8,7 @@ import { SpotImage } from "@/components/SpotImage";
 import { BRAND } from "@/lib/brand";
 import { buildExploreHref } from "@/lib/explore";
 import { SAMPLE_SPOTS } from "@/lib/sample-spots";
-import { instagramUrl, mapSearchUrl, photoCredit } from "@/lib/photo";
+import { instagramUrl, mapUrl, photoCredit } from "@/lib/photo";
 import { findSpotById } from "@/lib/spots";
 import type { Spot } from "@/lib/types";
 
@@ -114,10 +114,10 @@ function SpotDetail({ spot }: { spot: Spot }) {
         <p className={spot.address ? "" : "text-muted"}>
           {spot.address || BRAND.spotAddressEmpty}
         </p>
-        {/* 허락받은 사진이 없어, 실제 사진과 위치는 지도 · 인스타그램에서 보도록 새 탭으로 엽니다. */}
+        {/* 위치가 있으면 그 자리의 핀을, 없으면 이름 검색을 새 탭으로 엽니다(lib/photo.ts 의 mapUrl). */}
         <div className="flex flex-wrap gap-x-4 gap-y-1">
           <a
-            href={mapSearchUrl(spot)}
+            href={mapUrl(spot)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block text-sm font-semibold text-secondary underline-offset-4 hover:underline"
