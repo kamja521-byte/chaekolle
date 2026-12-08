@@ -2,12 +2,22 @@
 
 // 맨 위 머리줄과 메뉴. design.md 규칙대로 넓은 화면은 상단 메뉴, 768px 미만은 하단 탭으로 보여 줍니다.
 // 지금 있는 주소를 알아야 선택된 메뉴를 칠할 수 있어서 "use client" 로 만듭니다.
+// 오른쪽 끝에 언어 고르기를 두고, 고른 언어를 <html lang> 에도 적어 화면 읽기 프로그램이 알맞은 발음을 쓰게 합니다.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BRAND, NAV_ITEMS } from "@/lib/brand";
+import { useEffect } from "react";
+import { useLang } from "@/hooks/useLang";
+import { useText } from "@/hooks/useText";
+import { HTML_LANG } from "@/lib/i18n";
+import { LangSwitcher } from "./LangSwitcher";
 
 export function Header() {
   const pathname = usePathname();
+  const lang = useLang();
+  const { BRAND, NAV_ITEMS } = useText();
+  useEffect(() => {
+    document.documentElement.lang = HTML_LANG[lang];
+  }, [lang]);
   const isActive = (href: string) => pathname.startsWith(href);
 
   return (
@@ -18,6 +28,7 @@ export function Header() {
             {BRAND.name}
           </Link>
 
+          <div className="flex items-center gap-3">
           {/* 넓은 화면(768px 이상)에서만 보이는 상단 메뉴 */}
           <nav aria-label="주 메뉴" className="hidden gap-1 md:flex">
             {NAV_ITEMS.map((item) => (
@@ -33,6 +44,8 @@ export function Header() {
               </Link>
             ))}
           </nav>
+          <LangSwitcher />
+          </div>
         </div>
       </header>
 

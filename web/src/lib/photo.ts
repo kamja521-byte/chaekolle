@@ -13,8 +13,11 @@ export function photoCredit(spot: Pick<Spot, "image_url" | "image_credit" | "ima
 
 // 허락받은 사진이 없을 때, 실제 사진과 위치는 지도 서비스에서 보도록 검색 링크를 만듭니다.
 // 확인하지 못한 가게 고유 주소(인스타그램 등)를 지어내지 않으려고, 이름과 지역만으로 검색합니다.
-export function mapSearchUrl(spot: Pick<Spot, "title" | "area">): string {
-  const query = `${spot.area} ${spot.title}`.trim();
+// 외국어 화면이어도 한국 지도 서비스에서 찾으므로 한국어 이름 · 지역(title_ko · area_ko)이 있으면 그것을 씁니다.
+type Named = Pick<Spot, "title" | "area" | "title_ko" | "area_ko">;
+
+export function mapSearchUrl(spot: Named): string {
+  const query = `${spot.area_ko ?? spot.area} ${spot.title_ko ?? spot.title}`.trim();
   return `https://map.naver.com/p/search/${encodeURIComponent(query)}`;
 }
 
@@ -30,9 +33,9 @@ export function hasJejuPosition(spot: Pick<Spot, "lat" | "lng">): boolean {
 
 // "지도에서 보기" 주소. 위치(사용자가 지도 앱에서 확인한 좌표)가 있으면 그 자리에 핀을 꽂은 카카오맵을,
 // 없으면 이름 검색(mapSearchUrl)을 엽니다. 카카오맵의 핀 링크는 키 없이 누구나 쓸 수 있는 주소 모양입니다.
-export function mapUrl(spot: Pick<Spot, "title" | "area" | "lat" | "lng">): string {
+export function mapUrl(spot: Named & Pick<Spot, "lat" | "lng">): string {
   if (!hasJejuPosition(spot)) return mapSearchUrl(spot);
-  return `https://map.kakao.com/link/map/${encodeURIComponent(spot.title)},${spot.lat},${spot.lng}`;
+  return `https://map.kakao.com/link/map/${encodeURIComponent(spot.title_ko ?? spot.title)},${spot.lat},${spot.lng}`;
 }
 
 // 책방이 직접 올린 사진은 그 책방 인스타그램에서 보게 링크만 겁니다(사진을 가져오지 않음).

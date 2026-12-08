@@ -1,15 +1,20 @@
+"use client";
+
 // 이야기 화면(/story): 책방마다 소개 글을 읽기 좋게 한 줄로 늘어놓습니다.
 // 한 줄 소개를 제목처럼, 소개 글을 본문으로 쓰고, 끝에 상세 화면으로 가는 링크를 둡니다.
 // 새 글을 지어내지 않고 데이터에 있는 소개 글만 씁니다.
 import Link from "next/link";
 import { SpotImage } from "@/components/SpotImage";
-import { STORY } from "@/lib/brand";
+import { useLang } from "@/hooks/useLang";
+import { useText } from "@/hooks/useText";
 import { SAMPLE_SPOTS } from "@/lib/sample-spots";
-
-// 소개 글이 비어 있는 곳은 읽을 이야기가 없어서 뺍니다.
-const STORIES = SAMPLE_SPOTS.filter((spot) => spot.overview.trim() !== "");
+import { localizeSpots } from "@/lib/spot-i18n";
 
 export default function StoryPage() {
+  const lang = useLang();
+  const { STORY } = useText();
+  // 소개 글이 비어 있는 곳은 읽을 이야기가 없어서 뺍니다.
+  const STORIES = localizeSpots(SAMPLE_SPOTS, lang).filter((spot) => spot.overview.trim() !== "");
   return (
     <div className="space-y-8">
       <header className="space-y-2">

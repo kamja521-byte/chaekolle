@@ -2,6 +2,7 @@
 // 주소 · 응답 모양은 docs/api.md 의 "책올레 책방"을 따릅니다.
 import { adminListQuery } from "./adminQuery";
 import { detailText } from "./errorDetail";
+import type { Lang } from "./i18n";
 import type { AdminBookstore, AdminBookstorePage, AdminFilter, BookstoreBody, BookstoreCourse, BookstoreMeta, Me } from "./types";
 
 // 비어 있으면 내 PC 의 서버(localhost:8000)를 부릅니다. 배포할 때는 서버 주소를 넣습니다(web/.env.local.example).
@@ -61,7 +62,8 @@ export const getBookstoreMeta = () => request<BookstoreMeta>("/bookstores/meta")
 
 // ---------------------------------------------------------------- 하루 코스
 
-export const getCourses = () => request<BookstoreCourse[]>("/courses");
+// lang 이 ko 가 아니면 서버가 미리 적어 둔 번역으로 이름 · 설명을 돌려줍니다(docs/api.md "GET /courses").
+export const getCourses = (lang: Lang = "ko") => request<BookstoreCourse[]>(`/courses?lang=${lang}`);
 
 // ---------------------------------------------------------------- 관리자 책방
 

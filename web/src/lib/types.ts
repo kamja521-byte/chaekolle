@@ -16,6 +16,9 @@ export type Spot = {
   theme_tags: string[];
   indoor: boolean;
   instagram_url?: string | null; // 책방 인스타그램 계정 (서버 Bookstore 의 instagram_url)
+  // 외국어 화면에서만 채워지는 한국어 이름 · 지역(lib/spot-i18n.ts 의 localizeSpot). 간판 · 지도 검색에 씁니다.
+  title_ko?: string;
+  area_ko?: string;
 };
 // ---------------------------------------------------------------- 서버 응답 모양 (docs/api.md "책올레 책방")
 
@@ -55,13 +58,15 @@ export type BookstoreBody = Partial<{
 // ---------------------------------------------------------------- 하루 한 책방 코스 (docs/api.md "GET /courses")
 
 /** 책방과 함께 들르는 곳. kind 가 "구경"이면 오전, "식사"면 점심. source_url 은 고를 때 근거로 삼은 글. */
-export type CoursePlace = { kind: "구경" | "식사"; name: string; note: string; source_url: string | null };
+/** name_ko 는 언어와 상관없이 늘 한국어 이름(서버가 줌, 2026-12-08 더함). */
+export type CoursePlace = { kind: "구경" | "식사"; name: string; name_ko?: string; note: string; source_url: string | null };
 
 /** 서버가 주는 책방 하나의 하루 코스 자료. 책방 정보는 bookstore_id 로 찾습니다. */
 /** 코스에 붙는 책방 요약. 웹은 책방 자료(sample-spots)를 따로 갖고 있어 bookstore_id 로 짝짓고, 앱은 이것을 씁니다. */
 export type CourseBookstore = {
   id: number;
   title: string;
+  title_ko?: string; // 언어와 상관없이 늘 한국어 이름
   area: string;
   one_liner: string;
   lat: number | null; // 책방 위치. 아직 모르면 null

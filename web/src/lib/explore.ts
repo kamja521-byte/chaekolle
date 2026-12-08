@@ -20,7 +20,11 @@ export function filterSpots(spots: readonly Spot[], { q, theme }: ExploreQuery):
   return spots.filter((spot) => {
     if (theme && !spot.theme_tags.includes(theme)) return false;
     if (!keyword) return true;
-    const haystack = [spot.title, spot.one_liner, spot.overview, spot.area, spot.category].join(" ").toLowerCase();
+    // 외국어 화면에서도 한국어 이름 · 지역으로 찾을 수 있게 title_ko · area_ko 도 봅니다.
+    const haystack = [spot.title, spot.title_ko, spot.one_liner, spot.overview, spot.area, spot.area_ko, spot.category]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
     return haystack.includes(keyword);
   });
 }

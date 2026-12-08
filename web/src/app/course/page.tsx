@@ -6,17 +6,21 @@
 // 서버가 꺼져 있어도 책방 칸은 보이고, 근처 곳 자리에 오류 안내와 "다시 시도"가 나옵니다.
 import Link from "next/link";
 import { useCourses } from "@/hooks/useCourses";
-import { BRAND, COURSE } from "@/lib/brand";
+import { useLang } from "@/hooks/useLang";
+import { useText } from "@/hooks/useText";
 import { buildDayCourses } from "@/lib/course";
 import { mapUrl } from "@/lib/photo";
 import { SAMPLE_SPOTS } from "@/lib/sample-spots";
+import { localizeSpots } from "@/lib/spot-i18n";
 import type { CoursePlace } from "@/lib/types";
 
 // 근처 곳 칸에 들어갈 내용: 불러오는 중 / 못 불러옴 / 없음 / 목록
 type PlaceState = { loading: boolean; failed: boolean };
 
 // 오전 · 점심 칸의 곳 목록. 근거 글이 있으면 작은 링크로 달아 사용자가 직접 확인할 수 있게 합니다.
+// 외국어 화면에서는 지도 앱에서 찾을 수 있게 한국어 이름(name_ko)을 괄호로 붙입니다.
 function PlaceList({ places, state }: { places: CoursePlace[]; state: PlaceState }) {
+  const { COURSE } = useText();
   if (state.loading) return <p className="text-sm text-muted">{COURSE.loading}</p>;
   if (state.failed) return <p className="text-sm text-muted">{COURSE.loadFailed}</p>;
   if (places.length === 0) return <p className="text-sm text-muted">{COURSE.noPlaces}</p>;
@@ -25,6 +29,12 @@ function PlaceList({ places, state }: { places: CoursePlace[]; state: PlaceState
       {places.map((place) => (
         <li key={place.name} className="text-sm">
           <span className="font-semibold">{place.name}</span>
+          {place.name_ko && place.name_ko !== place.name && (
+            <span lang="ko" className="text-muted">
+              {" "}
+              ({place.name_ko})
+            </span>
+          )}
           <span className="text-muted"> — {place.note}</span>
           {place.source_url && (
             <a
@@ -60,8 +70,10 @@ function Step({ number, label, children }: { number: number; label: string; chil
 }
 
 export default function CoursePage() {
-  const { courses, loading, error, retry } = useCourses();
-  const dayCourses = buildDayCourses(SAMPLE_SPOTS, courses ?? []);
+  const lang = useLang();
+  const { BRAND, COURSE } = useText();
+  const { courses, loading, error, retry } = useCourses(lang);
+  const dayCourses = buildDayCourses(localizeSpots(SAMPLE_SPOTS, lang), courses ?? []);
   const state: PlaceState = { loading, failed: error !== null };
 
   return (
@@ -74,8 +86,9 @@ export default function CoursePage() {
 
       {error && (
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 text-sm">
+          {/* 서버 · 연결 오류의 자세한 글(lib/api.ts)은 한국어로만 있어서, 외국어 화면에서는 짧은 안내만 보여 줍니다. */}
           <span>
-            {COURSE.loadFailed} {error}
+            {COURSE.loadFailed} {lang === "ko" ? error : ""}
           </span>
           <button type="button" onClick={retry} className="rounded-pill bg-primary px-3 py-1 font-semibold text-surface">
             {COURSE.retry}

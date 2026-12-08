@@ -3,6 +3,7 @@
 // 책방 사진. 주소가 없거나(null) 불러오기에 실패하면 테마 색의 "대체 그림"을 보여 줍니다.
 // 아이콘 라이브러리를 새로 설치하지 않으려고, 아이콘 세 개는 SVG 로 직접 그립니다.
 import { useState } from "react";
+import { useText } from "@/hooks/useText";
 import { pickFallbackTone, type FallbackTone } from "@/lib/fallback";
 
 // 색은 globals.css 의 토큰(secondary · forest · primary · sand)만 씁니다. /10 같은 숫자는 투명도입니다.
@@ -64,6 +65,7 @@ const NAME_SIZE = { card: "text-lg", hero: "text-3xl md:text-5xl" } as const;
 export function SpotImage({ imageUrl, title, tags, className = "", size = "card" }: Props) {
   // "어떤 주소가 실패했는지"를 기억해 두면, 주소가 바뀔 때 따로 초기화하지 않아도 됩니다.
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const { BRAND } = useText();
 
   if (imageUrl && failedUrl !== imageUrl) {
     return (
@@ -85,7 +87,7 @@ export function SpotImage({ imageUrl, title, tags, className = "", size = "card"
   return (
     <div
       role="img"
-      aria-label={`${title} (사진 없음)`}
+      aria-label={`${title} (${BRAND.noPhoto})`}
       className={`flex flex-col items-center justify-center gap-3 p-4 text-center ${TONE_STYLE[tone]} ${className}`}
     >
       <ToneIcon tone={tone} />
