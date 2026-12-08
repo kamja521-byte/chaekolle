@@ -78,7 +78,7 @@ export const SAMPLE_SPOTS: Spot[] = [
     address: "제주특별자치도 서귀포시 이중섭로 31 (서귀동)",
     lat: null,
     lng: null,
-    // 사진은 책방에 허락받아 사용자가 보내 준 것(2026-12-08). 카드 비율(4:3)에 맞춰 자름
+    // 사진은 책방에 허락받아 사용자가 보내 준 것(2026-12-08). 북스테이 방 안 사진으로 바꾸고, 책장이 보이게 오른쪽만 자름
     image_url: "/spots/sayi.webp",
     image_credit: "사이서가 제공",
     image_source_url: null,
