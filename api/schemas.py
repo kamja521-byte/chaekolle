@@ -382,9 +382,18 @@ class CoursePlace(BaseModel):
     source_url: str | None = None  # 이 곳을 고를 때 근거로 삼은 글. 큰 바닷가 · 오름처럼 누구나 아는 곳은 null
 
 
+class CourseBookstore(BaseModel):
+    """코스에 붙는 책방 요약. 책방 목록을 따로 갖지 않은 화면(앱)이 코스를 그릴 때 씁니다."""
+    id: int
+    title: str
+    area: str = ""
+    one_liner: str = ""
+
+
 class BookstoreCourse(BaseModel):
     """책방 하나를 중심으로 한 하루 코스: 오전 근처 구경 → 점심 근처 식당 → 오후 책방."""
     bookstore_id: int
+    bookstore: CourseBookstore
     sights: list[CoursePlace] = []
     meals: list[CoursePlace] = []
 

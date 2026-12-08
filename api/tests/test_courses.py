@@ -17,9 +17,24 @@ def test_split_places_keeps_order_and_kind():
     assert [p["name"] for p in split["meals"]] == ["국수집"]
 
 
-def test_list_courses_sorted_by_bookstore_id():
+SUMMARIES = {1: {"id": 1, "title": "가", "area": "제주시", "one_liner": ""},
+             2: {"id": 2, "title": "나", "area": "서귀포시", "one_liner": ""}}
+
+
+def test_list_courses_sorted_by_bookstore_id_with_summary():
     rows = [{"bookstore_id": 2, "places": []}, {"bookstore_id": 1, "places": []}]
-    assert [c["bookstore_id"] for c in courses.list_courses(rows)] == [1, 2]
+    found = courses.list_courses(rows, SUMMARIES)
+    assert [(c["bookstore_id"], c["bookstore"]["title"]) for c in found] == [(1, "가"), (2, "나")]
+
+
+def test_course_without_bookstore_summary_is_dropped():
+    rows = [{"bookstore_id": 99, "places": []}, {"bookstore_id": 1, "places": []}]
+    assert [c["bookstore_id"] for c in courses.list_courses(rows, SUMMARIES)] == [1]
+
+
+def test_bookstore_summaries_number_rows_from_one():
+    summaries = courses.bookstore_summaries([{"title": "가", "area": "제주시", "one_liner": "하나", "overview": "긴 글"}])
+    assert summaries == {1: {"id": 1, "title": "가", "area": "제주시", "one_liner": "하나"}}
 
 
 def test_real_data_every_bookstore_has_a_meal_and_valid_fields():
@@ -39,6 +54,7 @@ def test_courses_address_needs_no_login_or_db(client):
     assert len(body) == 10
     first = body[0]
     assert first["bookstore_id"] == 1
+    assert first["bookstore"] == {"id": 1, "title": "소심한책방", "area": "제주시", "one_liner": "구좌읍 종달리의 동네 책방"}
     assert [p["name"] for p in first["sights"]] == ["종달리해변", "성산일출봉"]
     assert first["meals"][0] == {"kind": "식사", "name": "종달수다뜰", "note": "한정식 · 갈치조림",
                                  "source_url": "https://www.diningcode.com/profile.php?rid=eFFYEUWTBXlw"}
