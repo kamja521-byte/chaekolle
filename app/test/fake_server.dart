@@ -30,6 +30,7 @@ final sampleCourses = [
 /// 주소별로 정해 둔 응답을 돌려주는 가짜 서버. calls 로 몇 번 불렸는지 셉니다.
 class FakeServer {
   int calls = 0;
+  final urls = <String>[]; // 불린 주소(언어 값이 맞게 가는지 보려고)
   int status = 200;
   Object? body = sampleCourses;
   bool unreachable = false;
@@ -38,9 +39,23 @@ class FakeServer {
         baseUrl: 'http://test',
         client: MockClient((request) async {
           calls++;
+          urls.add(request.url.toString());
           if (unreachable) throw http.ClientException('연결 안 됨');
           return http.Response.bytes(utf8.encode(jsonEncode(body)), status,
               headers: {'content-type': 'application/json'});
         }),
       );
 }
+
+/// 서버가 lang=en 일 때 주는 모양(한국어 이름이 title_ko · name_ko 로 함께 옴).
+final sampleCoursesEn = [
+  {
+    'bookstore_id': 1,
+    'bookstore': {'id': 1, 'title': 'Sosimhan Bookstore', 'title_ko': '소심한책방', 'area': 'Jeju City',
+      'one_liner': 'Neighborhood bookshop', 'lat': 33.49149, 'lng': 126.90311},
+    'sights': [
+      {'kind': '구경', 'name': 'Jongdal-ri Beach', 'name_ko': '종달리해변', 'note': 'Village shore', 'source_url': null},
+    ],
+    'meals': <Object>[],
+  },
+];

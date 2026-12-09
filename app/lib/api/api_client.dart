@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
+import '../lang.dart';
 import '../models/course.dart';
 
 /// 서버가 돌려준 오류(또는 서버에 닿지 못한 상황)를 한국어 메시지로 담습니다.
@@ -28,9 +29,10 @@ class ApiClient {
       : _client = client ?? http.Client(),
         baseUrl = baseUrl ?? Config.apiUrl;
 
-  /// GET /courses — 책방마다 하루 코스(근처 구경할 곳 · 점심 식당).
-  Future<List<BookstoreCourse>> getCourses() async {
-    final body = await _get('/courses') as List<dynamic>;
+  /// GET /courses?lang= — 책방마다 하루 코스(근처 구경할 곳 · 점심 식당).
+  /// lang 이 ko 가 아니면 서버가 미리 적어 둔 번역으로 이름 · 설명을 돌려줍니다(docs/api.md).
+  Future<List<BookstoreCourse>> getCourses({AppLang lang = AppLang.ko}) async {
+    final body = await _get('/courses?lang=${lang.code}') as List<dynamic>;
     return body.map((e) => BookstoreCourse.fromJson(e as Map<String, dynamic>)).toList();
   }
 

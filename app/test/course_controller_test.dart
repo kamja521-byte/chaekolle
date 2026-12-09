@@ -1,4 +1,11 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:chaekolle/api/api_client.dart';
 import 'package:chaekolle/controllers/course_controller.dart';
+import 'package:chaekolle/lang.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_server.dart';
@@ -37,5 +44,41 @@ void main() {
     final pending = controller.load();
     controller.dispose();
     await pending;
+  });
+
+  test('처음 언어로 부르고, 언어를 바꾸면 그 언어로 다시 부른다', () async {
+    final server = FakeServer();
+    final controller = CourseController(server.client(), AppLang.zh);
+    await controller.load();
+    expect(server.urls.last, endsWith('?lang=zh'));
+    await controller.setLang(AppLang.en);
+    expect(controller.lang, AppLang.en);
+    expect(server.urls.last, endsWith('?lang=en'));
+    await controller.setLang(AppLang.en); // 같은 언어면 다시 부르지 않음
+    expect(server.calls, 2);
+  });
+
+  test('언어를 바꾼 뒤 옛 언어의 응답이 늦게 와도 새 언어 결과를 덮어쓰지 않는다', () async {
+    final slow = Completer<void>();
+    final api = ApiClient(
+      baseUrl: 'http://test',
+      client: MockClient((request) async {
+        final isKo = request.url.query.contains('lang=ko');
+        if (isKo) await slow.future; // 한국어 응답만 늦게
+        final title = isKo ? '소심한책방' : 'Sosimhan Bookstore';
+        return http.Response.bytes(
+            utf8.encode(jsonEncode([
+              {'bookstore_id': 1, 'bookstore': {'id': 1, 'title': title}, 'sights': [], 'meals': []}
+            ])),
+            200);
+      }),
+    );
+    final controller = CourseController(api);
+    final first = controller.load();
+    await controller.setLang(AppLang.en);
+    slow.complete();
+    await first;
+    expect(controller.courses.single.bookstore.title, 'Sosimhan Bookstore');
+    expect(controller.loading, isFalse);
   });
 }

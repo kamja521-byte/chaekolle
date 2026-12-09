@@ -1,4 +1,5 @@
 import 'package:chaekolle/api/api_client.dart';
+import 'package:chaekolle/lang.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_server.dart';
@@ -28,5 +29,25 @@ void main() {
   test('서버에 닿지 못하면 연결 안내 문구', () async {
     final server = FakeServer()..unreachable = true;
     await expectLater(server.client().getCourses(), throwsA(isA<ApiException>().having((e) => e.statusCode, 'status', isNull)));
+  });
+
+  test('한국어 이름이 따로 오면 titleKo · nameKo 에, 안 오면 이름을 그대로', () async {
+    final server = FakeServer()..body = sampleCoursesEn;
+    final en = await server.client().getCourses(lang: AppLang.en);
+    expect(server.urls.single, 'http://test/courses?lang=en');
+    expect(en.single.bookstore.title, 'Sosimhan Bookstore');
+    expect(en.single.bookstore.titleKo, '소심한책방');
+    expect(en.single.sights.single.nameKo, '종달리해변');
+
+    final ko = await FakeServer().client().getCourses();
+    expect(ko.first.bookstore.titleKo, '소심한책방');
+    expect(ko.first.sights.first.nameKo, '종달리해변');
+  });
+
+  test('휴대폰 언어 코드로 언어를 고르고, 모르는 언어면 한국어', () {
+    expect(AppLang.fromCode('ja'), AppLang.ja);
+    expect(AppLang.fromCode('zh'), AppLang.zh);
+    expect(AppLang.fromCode('fr'), AppLang.ko);
+    expect(AppLang.fromCode(null), AppLang.ko);
   });
 }

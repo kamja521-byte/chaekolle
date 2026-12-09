@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../brand.dart';
 import '../controllers/course_controller.dart';
 import '../format.dart';
+import '../lang.dart';
 import '../models/course.dart';
 import '../theme.dart';
 
@@ -11,6 +12,7 @@ typedef LinkOpener = Future<bool> Function(String url);
 
 /// 코스 화면: 책방 하나를 중심으로 한 하루 코스들(오전 근처 구경 → 점심 근처 식당 → 오후 책방).
 /// 상태는 [CourseController] 가 갖고, 이 화면은 그 값으로 그리기만 합니다.
+/// 문구는 지금 언어의 [AppText] 에서 가져오고, 위쪽 막대의 언어 버튼으로 언어를 바꿉니다.
 class CourseScreen extends StatelessWidget {
   final CourseController controller;
   final LinkOpener openLink;
@@ -19,66 +21,109 @@ class CourseScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text(Brand.name)),
-      body: ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) => RefreshIndicator(
+    // 언어가 바뀌면 위쪽 막대의 이름도 바뀌어야 해서 Scaffold 전체를 다시 그립니다.
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final text = AppText.of(controller.lang);
+        return Scaffold(
+        appBar: AppBar(
+          title: Text(text.appName),
+          actions: [_LangMenu(current: controller.lang, label: text.langLabel, onSelected: controller.setLang)],
+        ),
+        body: RefreshIndicator(
           onRefresh: controller.load,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
             children: [
-              const _Header(),
+              _Header(text: text),
               const SizedBox(height: 20),
-              ..._body(context),
+              ..._body(text),
               const SizedBox(height: 16),
               // 불러오는 중 · 오류일 때도 늘 보이도록 상태와 상관없이 맨 아래에 둡니다.
-              const Text(
-                Brand.footerNote,
+              Text(
+                text.footerNote,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: AppColors.muted),
+                style: const TextStyle(fontSize: 12, color: AppColors.muted),
               ),
             ],
           ),
         ),
-      ),
+      );
+      },
     );
   }
 
   // 불러오는 중 · 오류 · 결과 없음 · 결과, 네 가지 상태를 모두 그립니다.
-  List<Widget> _body(BuildContext context) {
+  List<Widget> _body(AppText text) {
     if (controller.loading && controller.courses.isEmpty) {
-      return const [_StateText(CourseText.loading, showSpinner: true)];
+      return [_StateText(text.loading, showSpinner: true)];
     }
     if (controller.error != null) {
-      return [_ErrorBox(message: controller.error!, onRetry: controller.load)];
+      // 서버 · 연결 오류의 자세한 글(api_client.dart)은 한국어로만 있어서, 외국어 화면에서는 짧은 안내만 보여 줍니다.
+      final detail = controller.lang == AppLang.ko ? controller.error! : '';
+      return [_ErrorBox(text: text, message: detail, onRetry: controller.load)];
     }
-    if (controller.courses.isEmpty) return const [_StateText(CourseText.empty)];
+    if (controller.courses.isEmpty) return [_StateText(text.empty)];
     return [
       for (final course in controller.courses) ...[
-        _CourseCard(course: course, openLink: openLink),
+        _CourseCard(course: course, text: text, lang: controller.lang, openLink: openLink),
         const SizedBox(height: 16),
       ],
     ];
   }
 }
 
+/// 위쪽 막대의 언어 버튼. 누르면 네 언어 목록이 뜨고, 고르면 그 언어로 다시 불러옵니다.
+class _LangMenu extends StatelessWidget {
+  final AppLang current;
+  final String label;
+  final ValueChanged<AppLang> onSelected;
+
+  const _LangMenu({required this.current, required this.label, required this.onSelected});
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<AppLang>(
+      tooltip: label,
+      initialValue: current,
+      onSelected: onSelected,
+      itemBuilder: (context) => [
+        for (final lang in AppLang.values) PopupMenuItem(value: lang, child: Text(lang.label)),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.language, size: 20),
+            const SizedBox(width: 4),
+            Text(current.label, style: const TextStyle(fontWeight: FontWeight.w700)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Header extends StatelessWidget {
-  const _Header();
+  final AppText text;
+
+  const _Header({required this.text});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(CourseText.title, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+        Text(text.title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
-        const Text(CourseText.lead, style: TextStyle(color: AppColors.muted, height: 1.5)),
+        Text(text.lead, style: const TextStyle(color: AppColors.muted, height: 1.5)),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(color: AppColors.line.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(AppRadius.card)),
-          child: const Text(CourseText.notice, style: TextStyle(fontSize: 13, color: AppColors.muted, height: 1.5)),
+          child: Text(text.notice, style: const TextStyle(fontSize: 13, color: AppColors.muted, height: 1.5)),
         ),
       ],
     );
@@ -106,10 +151,11 @@ class _StateText extends StatelessWidget {
 }
 
 class _ErrorBox extends StatelessWidget {
-  final String message;
+  final AppText text;
+  final String message; // 비어 있으면 자세한 글 없이 안내와 버튼만
   final VoidCallback onRetry;
 
-  const _ErrorBox({required this.message, required this.onRetry});
+  const _ErrorBox({required this.text, required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -117,14 +163,16 @@ class _ErrorBox extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(CourseText.loadFailed, style: TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
-          Text(message, style: const TextStyle(color: AppColors.muted)),
+          Text(text.loadFailed, style: const TextStyle(fontWeight: FontWeight.w700)),
+          if (message.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(message, style: const TextStyle(color: AppColors.muted)),
+          ],
           const SizedBox(height: 12),
           FilledButton(
             onPressed: onRetry,
             style: FilledButton.styleFrom(shape: const StadiumBorder()),
-            child: const Text(CourseText.retry),
+            child: Text(text.retry),
           ),
         ],
       ),
@@ -154,9 +202,11 @@ class _Card extends StatelessWidget {
 
 class _CourseCard extends StatelessWidget {
   final BookstoreCourse course;
+  final AppText text;
+  final AppLang lang;
   final LinkOpener openLink;
 
-  const _CourseCard({required this.course, required this.openLink});
+  const _CourseCard({required this.course, required this.text, required this.lang, required this.openLink});
 
   @override
   Widget build(BuildContext context) {
@@ -164,29 +214,34 @@ class _CourseCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(CourseText.name(course.bookstore.title), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          Text(text.name(course.bookstore.title), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 16),
-          _Step(number: 1, label: CourseText.sights, child: _PlaceList(places: course.sights, openLink: openLink)),
-          _Step(number: 2, label: CourseText.meals, child: _PlaceList(places: course.meals, openLink: openLink)),
+          _Step(number: 1, label: text.sights, child: _PlaceList(places: course.sights, text: text, openLink: openLink)),
+          _Step(number: 2, label: text.meals, child: _PlaceList(places: course.meals, text: text, openLink: openLink)),
           _Step(
             number: 3,
-            label: CourseText.bookstore,
+            label: text.bookstore,
             last: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(course.bookstore.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                if (course.bookstore.titleKo.isNotEmpty && course.bookstore.titleKo != course.bookstore.title)
+                  Text('${text.koreanName}: ${course.bookstore.titleKo}',
+                      style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                 if (course.bookstore.oneLiner.isNotEmpty)
                   Text(course.bookstore.oneLiner, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
                 _LinkButton(
-                  label: CourseText.mapLink,
+                  label: text.mapLink,
+                  // 한국 지도 서비스에서 찾으므로 한국어 이름을 씁니다. 지역은 외국어로 바뀌어 오므로 한국어일 때만 붙입니다.
                   url: mapUrl(
-                    title: course.bookstore.title,
-                    area: course.bookstore.area,
+                    title: course.bookstore.titleKo.isEmpty ? course.bookstore.title : course.bookstore.titleKo,
+                    area: lang == AppLang.ko ? course.bookstore.area : '',
                     lat: course.bookstore.lat,
                     lng: course.bookstore.lng,
                   ),
                   openLink: openLink,
+                  failText: text.linkFailed,
                 ),
               ],
             ),
@@ -239,25 +294,27 @@ class _Step extends StatelessWidget {
 
 class _PlaceList extends StatelessWidget {
   final List<CoursePlace> places;
+  final AppText text;
   final LinkOpener openLink;
 
-  const _PlaceList({required this.places, required this.openLink});
+  const _PlaceList({required this.places, required this.text, required this.openLink});
 
   @override
   Widget build(BuildContext context) {
-    if (places.isEmpty) return const Text(CourseText.noPlaces, style: TextStyle(fontSize: 13, color: AppColors.muted));
+    if (places.isEmpty) return Text(text.noPlaces, style: const TextStyle(fontSize: 13, color: AppColors.muted));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [for (final place in places) _PlaceRow(place: place, openLink: openLink)],
+      children: [for (final place in places) _PlaceRow(place: place, text: text, openLink: openLink)],
     );
   }
 }
 
 class _PlaceRow extends StatelessWidget {
   final CoursePlace place;
+  final AppText text;
   final LinkOpener openLink;
 
-  const _PlaceRow({required this.place, required this.openLink});
+  const _PlaceRow({required this.place, required this.text, required this.openLink});
 
   @override
   Widget build(BuildContext context) {
@@ -270,11 +327,14 @@ class _PlaceRow extends StatelessWidget {
           Text.rich(
             TextSpan(children: [
               TextSpan(text: place.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+              // 외국어 화면에서는 지도 앱에서 찾을 수 있게 한국어 이름을 괄호로 붙입니다.
+              if (place.nameKo.isNotEmpty && place.nameKo != place.name)
+                TextSpan(text: ' (${place.nameKo})', style: const TextStyle(color: AppColors.muted)),
               if (place.note.isNotEmpty) TextSpan(text: ' — ${place.note}', style: const TextStyle(color: AppColors.muted)),
             ]),
             style: const TextStyle(fontSize: 14, height: 1.5),
           ),
-          if (url != null) _LinkButton(label: CourseText.source, url: url, openLink: openLink),
+          if (url != null) _LinkButton(label: text.source, url: url, openLink: openLink, failText: text.linkFailed),
         ],
       ),
     );
@@ -286,12 +346,13 @@ class _LinkButton extends StatelessWidget {
   final String label;
   final String url;
   final LinkOpener openLink;
+  final String failText;
 
-  const _LinkButton({required this.label, required this.url, required this.openLink});
+  const _LinkButton({required this.label, required this.url, required this.openLink, required this.failText});
 
   Future<void> _open(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    if (!await openLink(url)) messenger.showSnackBar(const SnackBar(content: Text(CourseText.linkFailed)));
+    if (!await openLink(url)) messenger.showSnackBar(SnackBar(content: Text(failText)));
   }
 
   @override
