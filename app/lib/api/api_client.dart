@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../config.dart';
 import '../lang.dart';
+import '../models/bookstore.dart';
 import '../models/course.dart';
 
 /// 서버가 돌려준 오류(또는 서버에 닿지 못한 상황)를 한국어 메시지로 담습니다.
@@ -34,6 +35,13 @@ class ApiClient {
   Future<List<BookstoreCourse>> getCourses({AppLang lang = AppLang.ko}) async {
     final body = await _get('/courses?lang=${lang.code}') as List<dynamic>;
     return body.map((e) => BookstoreCourse.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  /// GET /bookstores?lang=&size=50 — 책방 목록(숨긴 곳 빼고). 지금은 10곳이라 한 번(최대 50곳)에 받습니다.
+  /// 50곳을 넘게 되면 next_cursor 로 이어 받도록 고쳐야 합니다(docs/api.md "목록을 나눠 받기").
+  Future<List<Bookstore>> getBookstores({AppLang lang = AppLang.ko}) async {
+    final body = await _get('/bookstores?lang=${lang.code}&size=50') as Map<String, dynamic>;
+    return (body['items'] as List<dynamic>).map((e) => Bookstore.fromJson(e as Map<String, dynamic>)).toList();
   }
 
   Future<Object?> _get(String path) async {

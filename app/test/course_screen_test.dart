@@ -14,6 +14,13 @@ void useTallWindow(WidgetTester tester) {
 }
 
 final ko = AppText.of(AppLang.ko);
+
+/// 앱은 홈 탭에서 시작하므로 아래쪽 탭의 "코스"를 누릅니다.
+Future<void> openCourseTab(WidgetTester tester, AppText text) async {
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(text.title).last);
+  await tester.pumpAndSettle();
+}
 final en = AppText.of(AppLang.en);
 
 void main() {
@@ -28,7 +35,7 @@ void main() {
         return true;
       },
     ));
-    await tester.pumpAndSettle();
+    await openCourseTab(tester, ko);
 
     expect(find.text(ko.name('소심한책방')), findsOneWidget);
     expect(find.text(ko.sights), findsNWidgets(2));
@@ -41,7 +48,7 @@ void main() {
 
     // 지도 버튼: 위치가 있는 책방은 카카오맵 핀, 없는 책방은 네이버 검색
     expect(find.text(ko.mapLink), findsNWidgets(2));
-    expect(find.text(ko.footerNote), findsOneWidget);
+    expect(find.text(ko.footerNote), findsWidgets);
     await tester.tap(find.text(ko.mapLink).first);
     await tester.tap(find.text(ko.mapLink).last);
     await tester.pump();
@@ -52,7 +59,7 @@ void main() {
   testWidgets('서버가 꺼져 있으면 오류 안내와 다시 시도가 보이고, 다시 시도로 불러온다', (tester) async {
     final server = FakeServer()..unreachable = true;
     await tester.pumpWidget(ChaekolleApp(lang: AppLang.ko, api: server.client(), openLink: (_) async => true));
-    await tester.pumpAndSettle();
+    await openCourseTab(tester, ko);
 
     expect(find.text(ko.loadFailed), findsOneWidget);
     expect(find.text(ko.name('소심한책방')), findsNothing);
@@ -66,13 +73,13 @@ void main() {
   testWidgets('코스가 하나도 없으면 결과 없음 안내', (tester) async {
     final server = FakeServer()..body = <Object>[];
     await tester.pumpWidget(ChaekolleApp(lang: AppLang.ko, api: server.client(), openLink: (_) async => true));
-    await tester.pumpAndSettle();
+    await openCourseTab(tester, ko);
     expect(find.text(ko.empty), findsOneWidget);
   });
 
   testWidgets('링크를 열지 못하면 알림이 뜬다', (tester) async {
     await tester.pumpWidget(ChaekolleApp(lang: AppLang.ko, api: FakeServer().client(), openLink: (_) async => false));
-    await tester.pumpAndSettle();
+    await openCourseTab(tester, ko);
     await tester.tap(find.text(ko.source).first);
     await tester.pump();
     expect(find.text(ko.linkFailed), findsOneWidget);
@@ -90,22 +97,24 @@ void main() {
         return true;
       },
     ));
-    await tester.pumpAndSettle();
-    expect(server.urls.last, endsWith('/courses?lang=ko'));
+    await openCourseTab(tester, ko);
+    expect(server.urlsOf('/courses').last, endsWith('/courses?lang=ko'));
 
     server.body = sampleCoursesEn;
+    server.bookstoresBody = sampleBookstoresEn;
     await tester.tap(find.text(AppLang.ko.label));
     await tester.pumpAndSettle();
     await tester.tap(find.text(AppLang.en.label).last);
     await tester.pumpAndSettle();
 
-    expect(server.urls.last, endsWith('/courses?lang=en'));
+    expect(server.urlsOf('/courses').last, endsWith('/courses?lang=en'));
+    expect(server.urlsOf('/bookstores').last, endsWith('/bookstores?lang=en&size=50')); // 책방 탭들도 함께
     expect(find.text(en.appName), findsOneWidget);
-    expect(find.text(en.title), findsOneWidget);
+    expect(find.text(en.title), findsNWidgets(2)); // 코스 제목과 아래쪽 탭 이름
     expect(find.text(en.name('Sosimhan Bookstore')), findsOneWidget);
     expect(find.text('${en.koreanName}: 소심한책방'), findsOneWidget);
     expect(find.textContaining('(종달리해변)', findRichText: true), findsOneWidget);
-    expect(find.text(en.footerNote), findsOneWidget);
+    expect(find.text(en.footerNote), findsWidgets);
     expect(find.text(ko.title), findsNothing); // 한국어 글이 남아 섞이지 않음
 
     // 지도는 한국 지도 서비스라 한국어 이름으로 엽니다.
@@ -117,8 +126,8 @@ void main() {
   testWidgets('외국어 화면에서 서버가 꺼져 있으면 한국어 자세한 글 없이 안내만', (tester) async {
     final server = FakeServer()..unreachable = true;
     await tester.pumpWidget(ChaekolleApp(lang: AppLang.ja, api: server.client(), openLink: (_) async => true));
-    await tester.pumpAndSettle();
     final ja = AppText.of(AppLang.ja);
+    await openCourseTab(tester, ja);
     expect(find.text(ja.loadFailed), findsOneWidget);
     expect(find.text(ja.retry), findsOneWidget);
     expect(find.textContaining('서버'), findsNothing);
