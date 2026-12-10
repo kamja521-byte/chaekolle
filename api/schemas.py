@@ -389,6 +389,7 @@ class CourseBookstore(BaseModel):
     title: str
     title_ko: str = ""  # 언어와 상관없이 늘 한국어 이름(간판 · 지도 검색용)
     area: str = ""
+    area_ko: str = ""  # 언어와 상관없이 늘 한국어 지역(지도 검색용)
     one_liner: str = ""
     lat: float | None = None  # 책방 위치. 아직 모르면 null
     lng: float | None = None
@@ -406,8 +407,10 @@ class Bookstore(BaseModel):
     """책방 한 곳. 관광지(Spot)와 같은 칸에 인스타그램 주소가 더해진 모양입니다."""
     id: int
     title: str
+    title_ko: str = ""  # 언어와 상관없이 늘 한국어 이름(?lang= 로 다른 언어를 받을 때 간판 · 지도 검색용)
     category: str
     area: str
+    area_ko: str = ""
     address: str = ""
     lat: float | None = None
     lng: float | None = None

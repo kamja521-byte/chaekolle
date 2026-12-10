@@ -4,7 +4,8 @@
 곳마다 근거 글 주소(source_url)를 같이 둬서, 화면이 "어디서 보고 골랐는지"를 보여 줄 수 있게 합니다.
 DB 를 부르지 않으므로 비밀 키 없이도 이 주소는 동작합니다.
 
-영어 · 일본어 · 중국어는 미리 적어 둔 번역(data/course_i18n.json)을 덮어씌워 돌려줍니다.
+영어 · 일본어 · 중국어는 미리 적어 둔 번역을 덮어씌워 돌려줍니다.
+근처 곳은 data/course_i18n.json, 책방 요약은 책방 목록과 같은 data/bookstore_i18n.json(services/i18n.py)을 씁니다.
 실행할 때 AI 로 번역하지 않는 까닭: 서버에 AI 키가 없어도 되고, 같은 글이 부를 때마다 다르게 나오지 않습니다.
 
 코스마다 책방 이름 · 지역 · 한 줄 소개(bookstore)도 붙여 줍니다. 앱처럼 책방 목록을 따로 갖지 않은 화면도
@@ -16,10 +17,12 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
+from services import i18n
+
 COURSE_FILE = Path(__file__).parent.parent / "data" / "course_places.json"
 BOOKSTORE_FILE = Path(__file__).parent.parent / "data" / "bookstores.json"
 I18N_FILE = Path(__file__).parent.parent / "data" / "course_i18n.json"
-LANGS = ("ko", "en", "ja", "zh")  # ko 는 자료 그대로, 나머지는 번역 자료에서
+LANGS = i18n.LANGS  # ko 는 자료 그대로, 나머지는 번역 자료에서
 SUMMARY_FIELDS = ("title", "area", "one_liner")
 POSITION_FIELDS = ("lat", "lng")  # 위치가 없으면 null
 KINDS = ("구경", "식사")
@@ -63,11 +66,9 @@ def translate_place(place: dict, lang: str, table: dict) -> dict:
             "note": words.get("note") or place.get("note", "")}
 
 
-def translate_summary(summary: dict, lang: str, table: dict) -> dict:
-    """책방 요약을 lang 으로. 위치 · 번호는 그대로, 한국어 이름은 title_ko 로 남깁니다."""
-    words = table.get("bookstores", {}).get(str(summary["id"]), {}).get(lang, {})
-    translated = {key: words.get(key) or summary.get(key, "") for key in SUMMARY_FIELDS}
-    return {**summary, **translated, "title_ko": summary["title"]}
+def translate_summary(summary: dict, lang: str, table: dict | None = None) -> dict:
+    """책방 요약을 lang 으로. 위치 · 번호는 그대로, 한국어 이름은 title_ko 로 남깁니다(services/i18n.py)."""
+    return i18n.translate_bookstore(summary, lang, table)
 
 
 def list_courses(rows: list[dict] | None = None, summaries: dict[int, dict] | None = None,
@@ -80,12 +81,13 @@ def list_courses(rows: list[dict] | None = None, summaries: dict[int, dict] | No
     rows = _load() if rows is None else rows
     summaries = _summaries() if summaries is None else summaries
     table = ({} if lang == "ko" else _i18n()) if table is None else table
+    bookstore_table = None if table is None or "bookstores" not in table else table
     courses = []
     for row in rows:
         if row["bookstore_id"] not in summaries:
             continue
         places = [translate_place(place, lang, table) for place in row["places"]]
         courses.append({"bookstore_id": row["bookstore_id"],
-                        "bookstore": translate_summary(summaries[row["bookstore_id"]], lang, table),
+                        "bookstore": translate_summary(summaries[row["bookstore_id"]], lang, bookstore_table),
                         **split_places(places)})
     return sorted(courses, key=lambda course: course["bookstore_id"])

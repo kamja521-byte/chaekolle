@@ -355,6 +355,8 @@ Spot 과 같은 칸에 `instagram_url`(책방 인스타그램 계정 주소, 없
 
 - `GET /bookstores?q=&area=&category=&theme=&size=20&cursor=` → `{ "items": [Bookstore, ...], "next_cursor": null, "total": 10 }`. 숨긴 책방은 빠집니다. `q` 는 이름 · 한 줄 소개 · 주소 중 하나에 들어 있으면 찾습니다(예: `q=종달` → 종달리의 책방). 커서 약속은 위 "목록을 나눠 받기"와 같습니다.
 - `GET /bookstores/{id}` → Bookstore. 없거나 숨긴 책방이면 `404`.
+- `lang`(두 주소 모두, 2026-12-10 더함): `ko`(기본) · `en` · `ja` · `zh`. 그 밖의 값이면 `422`. 다른 언어면 `title` · `one_liner` · `overview` · `area` · `category` 와 "○○ 제공" 같은 `image_credit` 이 그 언어로 옵니다. `title_ko` · `area_ko` 에는 늘 한국어 이름 · 지역이 옵니다(간판 · 지도 검색용). `address` · `theme_tags` 는 한국어 그대로입니다(`theme_tags` 는 `?theme=` 에 다시 넣는 열쇠). 검색 `q` 는 한국어 자료에서 찾습니다. 번역은 미리 적어 둔 `api/data/bookstore_i18n.json`, 빠진 칸은 한국어 그대로.
+- DB 비밀 키가 없는 서버(지금의 책올레 배포 서버)는 이 두 주소를 `api/data/bookstores.json`(처음 넣은 10곳, 번호는 줄 차례)에서 읽어 답합니다. 관리자 주소 등 나머지는 여전히 DB 가 있어야 합니다.
 
 ### 하루 한 책방 코스 — GET /courses (2026-12-08 추가)
 
@@ -375,7 +377,7 @@ Spot 과 같은 칸에 `instagram_url`(책방 인스타그램 계정 주소, 없
 
 - `bookstore`: 책방 요약(2026-12-08 더함). 책방 목록을 따로 갖지 않은 앱이 이 주소 하나로 코스를 그릴 수 있게 붙입니다. 책올레 서버에 아직 DB 비밀 키가 없어 DB 대신 처음 넣은 자료(`api/data/bookstores.json`)에서 읽습니다. 요약을 찾지 못한 코스는 빠집니다. `lat` · `lng` 는 책방 위치이고, 아직 모르면 `null` 입니다(2026-12-08 더함, 사용자가 지도 앱에서 확인한 값).
 - `kind`: `"구경"` 또는 `"식사"`. `source_url`: 고를 때 근거로 삼은 글(`https://`). 큰 바닷가 · 오름 · 항구처럼 누구나 아는 곳은 `null`.
-- 다른 언어(`lang=en` 등): `bookstore` 의 `title` · `area` · `one_liner` 와 곳마다의 `name` · `note` 가 그 언어로 옵니다. 번역은 미리 적어 둔 `api/data/course_i18n.json` 에 있습니다(실행할 때 AI 로 번역하지 않음). 번역이 빠진 칸은 한국어 그대로 옵니다.
+- 다른 언어(`lang=en` 등): `bookstore` 의 `title` · `area` · `one_liner` 와 곳마다의 `name` · `note` 가 그 언어로 옵니다. 번역은 미리 적어 둔 `api/data/course_i18n.json`(곳) · `api/data/bookstore_i18n.json`(책방, 위 `/bookstores?lang=` 와 같은 표)에 있습니다(실행할 때 AI 로 번역하지 않음). 번역이 빠진 칸은 한국어 그대로 옵니다.
 - `title_ko` · `name_ko`: 언어와 상관없이 늘 한국어 이름. 외국어 화면에서도 간판 · 지도 앱 검색에 쓸 수 있게 함께 보여 주려는 것입니다. `kind` 는 언어와 상관없이 `"구경"` · `"식사"` 그대로입니다(화면이 칸을 나누는 열쇠).
 - 가게는 문을 닫거나 쉬는 날이 바뀔 수 있어, 화면은 "가기 전에 확인" 안내를 함께 보여 줍니다.
 

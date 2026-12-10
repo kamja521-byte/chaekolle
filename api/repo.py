@@ -19,8 +19,10 @@
 목록은 모두 커서 방식입니다: "마지막으로 받은 줄의 번호"를 주면 그다음 묶음을 돌려줍니다.
 """
 
+import json
 import re
 from functools import lru_cache
+from pathlib import Path
 
 from supabase import Client, create_client
 
@@ -270,5 +272,47 @@ class SupabaseRepo:
         return result.count or 0
 
 
-def get_repo() -> SupabaseRepo:
+BOOKSTORE_FILE = Path(__file__).parent / "data" / "bookstores.json"
+
+
+class FileBookstoreRepo:
+    """DB 키가 없을 때 쓰는 "읽기만 되는" 책방 자료. data/bookstores.json(DB 에 처음 넣은 10곳)을 읽습니다.
+
+    책올레 배포 서버에는 아직 DB 비밀 키가 없어서, 누구나 보는 책방 목록 · 상세만이라도 같은 자료로 답하려는 것입니다.
+    번호는 줄 차례(1부터)로, DB 에 처음 넣은 번호와 같습니다. 고치기 · 관광지 · 찜 같은 나머지는 DB 가 있어야 합니다.
+    """
+
+    def __init__(self, rows: list[dict] | None = None):
+        if rows is None:
+            rows = json.loads(BOOKSTORE_FILE.read_text(encoding="utf-8"))
+        self.bookstores = [{"id": index, "lat": None, "lng": None, **row} for index, row in enumerate(rows, start=1)]
+
+    def list_bookstores(self, q=None, area=None, category=None, theme=None,
+                        after_id=None, size=20, include_hidden=False, hidden=None):
+        """DB 판(SupabaseRepo.list_bookstores)과 같은 약속: 이름 · 한 줄 소개 · 주소 검색, 번호 차례, 커서."""
+        word = clean_search_word(q) if q else ""
+        items = [
+            row for row in self.bookstores
+            if (not word or any(word in row.get(key, "") for key in ("title", "one_liner", "address")))
+            and (not area or row["area"] == area)
+            and (not category or row["category"] == category)
+            and (not theme or theme in row.get("theme_tags", []))
+        ]
+        if after_id is None:
+            return items[:size], len(items)
+        return [row for row in items if row["id"] > after_id][:size], None
+
+    def get_bookstore(self, bookstore_id: int, include_hidden=False):
+        return next((row for row in self.bookstores if row["id"] == bookstore_id), None)
+
+    def __getattr__(self, name):
+        # 그 밖의 일(고치기, 관광지, 찜 …)은 DB 가 있어야 합니다. 예전처럼 "키를 넣어 주세요" 오류를 냅니다.
+        get_client()
+        raise AttributeError(name)
+
+
+def get_repo():
+    """DB 키가 있으면 Supabase, 없으면 책방만 읽을 수 있는 파일 자료를 줍니다."""
+    if not settings.supabase_url or not settings.supabase_service_role_key:
+        return FileBookstoreRepo()
     return SupabaseRepo(get_client())

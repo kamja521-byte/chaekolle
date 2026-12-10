@@ -129,3 +129,79 @@ def test_admin_update_rejects_bad_values(client, login, body, status):
 def test_admin_update_missing(client, login):
     login(ADMIN)
     assert client.patch("/admin/bookstores/999", json={"title": "없음"}).status_code == 404
+
+
+# ---------------------------------------------------------------- 다른 언어(?lang=) · DB 없이 읽기 (2026-12-10)
+
+from repo import FileBookstoreRepo, get_repo  # noqa: E402
+from services import i18n  # noqa: E402
+
+
+def test_bookstores_in_english_keep_korean_name_address_and_theme(client):
+    body = client.get("/bookstores?lang=en&size=50").json()
+    first = body["items"][0]
+    assert first["title"] == "Sosimhan Bookstore" and first["title_ko"] == "소심한책방"
+    assert first["area"] == "Jeju City" and first["area_ko"] == "제주시"
+    assert first["category"] == "Independent bookshop"
+    assert first["address"].startswith("제주특별자치도")  # 주소는 한국어 그대로
+    assert first["theme_tags"] == ["독립서점"]  # ?theme= 열쇠는 한국어 그대로
+    assert first["image_credit"] == "Courtesy of Sosimhan Bookstore"
+    assert "before you visit" in first["overview"]
+
+
+def test_bookstore_detail_in_japanese_and_search_stays_korean(client):
+    one = client.get("/bookstores/5?lang=ja").json()
+    assert one["title"] == "晩春（マンチュン）書店" and one["title_ko"] == "만춘서점"
+    found = client.get("/bookstores?q=만춘&lang=zh").json()["items"]  # 검색은 한국어 자료로
+    assert [b["title"] for b in found] == ["晚春书店"]
+
+
+def test_bookstores_korean_is_unchanged_except_korean_names(client):
+    first = client.get("/bookstores").json()["items"][0]
+    assert first["title"] == first["title_ko"] == "소심한책방"
+    assert first["image_credit"] == "소심한책방 제공"
+
+
+def test_bookstores_unknown_language_is_422(client):
+    assert client.get("/bookstores?lang=fr").status_code == 422
+    assert client.get("/bookstores/1?lang=fr").status_code == 422
+
+
+def test_translation_missing_falls_back_to_korean():
+    row = {"id": 999, "title": "새 책방", "area": "제주시", "category": "새 분류", "one_liner": "하나", "overview": "글"}
+    done = i18n.translate_bookstore(row, "en")
+    assert done["title"] == "새 책방" and done["overview"] == "글" and done["category"] == "새 분류"
+    assert done["area"] == "Jeju City"  # 지역 표에는 있으니 번역
+
+
+def test_real_bookstore_translations_cover_every_bookstore():
+    table = i18n.load_table()
+    rows = json.loads(BOOKSTORES.read_text(encoding="utf-8"))
+    assert set(table["bookstores"]) == {str(i) for i in range(1, len(rows) + 1)}
+    for entry in table["bookstores"].values():
+        for lang in i18n.LANGS[1:]:
+            assert all(entry[lang][key].strip() for key in ("title", "one_liner", "overview")), entry
+    for row in rows:
+        for lang in i18n.LANGS[1:]:
+            assert table["labels"]["area"][row["area"]][lang]
+            assert table["labels"]["category"][row["category"]][lang]
+
+
+def test_without_db_key_bookstores_are_read_from_the_file():
+    """배포 서버에 DB 키가 없어도 책방 목록 · 상세는 같은 자료로 답합니다(conftest 가 키를 비워 둠)."""
+    repo = get_repo()
+    assert isinstance(repo, FileBookstoreRepo)
+    items, total = repo.list_bookstores(size=3)
+    assert [b["id"] for b in items] == [1, 2, 3] and total == 10
+    nxt, none_total = repo.list_bookstores(after_id=3, size=3)
+    assert [b["id"] for b in nxt] == [4, 5, 6] and none_total is None
+    assert [b["title"] for b in repo.list_bookstores(q="함덕")[0]] == ["만춘서점"]
+    assert [b["id"] for b in repo.list_bookstores(theme="북카페")[0]] == [4]
+    assert repo.get_bookstore(5)["lat"] == 33.54071
+    assert repo.get_bookstore(99) is None
+
+
+def test_without_db_key_other_work_still_asks_for_the_key():
+    import pytest
+    with pytest.raises(RuntimeError):
+        get_repo().list_spots()

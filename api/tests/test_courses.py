@@ -34,7 +34,8 @@ def test_course_without_bookstore_summary_is_dropped():
 
 def test_translation_overrides_text_and_keeps_korean_name():
     table = {"places": {"바다": {"en": {"name": "Sea", "note": "Blue"}}},
-             "bookstores": {"1": {"en": {"title": "Ga", "area": "Jeju City", "one_liner": "One"}}}}
+             "bookstores": {"1": {"en": {"title": "Ga", "one_liner": "One"}}},
+             "labels": {"area": {"제주시": {"en": "Jeju City"}}}}
     rows = [{"bookstore_id": 1, "places": [
         {"kind": "구경", "name": "바다", "note": "파랑", "source_url": None},
         {"kind": "식사", "name": "국수집", "note": "고기국수", "source_url": None},  # 번역이 없는 곳
@@ -52,8 +53,7 @@ def test_real_translations_cover_every_place_and_bookstore():
     table = json.loads(courses.I18N_FILE.read_text(encoding="utf-8"))
     names = {p["name"] for row in courses._load() for p in row["places"]}
     assert set(table["places"]) == names
-    assert set(table["bookstores"]) == {str(i) for i in courses._summaries()}
-    for entry in [*table["places"].values(), *table["bookstores"].values()]:
+    for entry in table["places"].values():
         for lang in courses.LANGS[1:]:
             assert all(value.strip() for value in entry[lang].values()), entry
 
@@ -96,7 +96,7 @@ def test_courses_address_needs_no_login_or_db(client):
     assert len(body) == 10
     first = body[0]
     assert first["bookstore_id"] == 1
-    assert first["bookstore"] == {"id": 1, "title": "소심한책방", "title_ko": "소심한책방", "area": "제주시",
+    assert first["bookstore"] == {"id": 1, "title": "소심한책방", "title_ko": "소심한책방", "area": "제주시", "area_ko": "제주시",
                                   "one_liner": "구좌읍 종달리의 동네 책방", "lat": 33.49149, "lng": 126.90311}
     assert [p["name"] for p in first["sights"]] == ["종달리해변", "성산일출봉"]
     assert first["meals"][0] == {"kind": "식사", "name": "종달수다뜰", "name_ko": "종달수다뜰", "note": "한정식 · 갈치조림",
